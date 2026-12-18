@@ -1,16 +1,8 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell } from '@/components/layout/app-shell'
 import { FullPageLoader, RequireAuth, RoleGate } from '@/components/layout/require-auth'
 import { NotFound, RouteError } from '@/components/layout/route-error'
 import type { RouteHandle } from '@/components/layout/top-bar'
-
-/** Placeholder screen for routes built in later phases (still lazy-loaded). */
-function later(title: string, description: string, phase: number): RouteObject['lazy'] {
-  return async () => {
-    const { ComingSoon } = await import('@/routes/coming-soon')
-    return { Component: () => <ComingSoon title={title} description={description} phase={phase} /> }
-  }
-}
 
 const h = (crumb: string): RouteHandle => ({ crumb })
 
@@ -56,17 +48,17 @@ export const router = createBrowserRouter([
           {
             path: 'quotes',
             handle: h('Quote Workbench'),
-            lazy: later('Quote Workbench', 'Price a tenant and see each rule in the waterfall.', 5),
+            lazy: () => import('@/routes/quotes'),
           },
           {
             path: 'campus',
             handle: h('Campus'),
-            lazy: later('DLF Porur campus', 'Blocks 1–10 and The Hub, floor by floor.', 5),
+            lazy: () => import('@/routes/campus'),
           },
           {
             path: 'graph',
             handle: h('Knowledge Graph'),
-            lazy: later('Knowledge Graph', 'Rules, people, memos, claims and model factors.', 5),
+            lazy: () => import('@/routes/graph'),
           },
           { path: 'inbox', handle: h('Inbox'), lazy: () => import('@/routes/inbox') },
           {
@@ -78,18 +70,18 @@ export const router = createBrowserRouter([
               {
                 path: 'usage',
                 handle: h('Usage & Metrics'),
-                lazy: later('Usage & Metrics', 'Tokens, cost, latency and traces.', 6),
+                lazy: () => import('@/routes/admin/usage'),
               },
               {
                 path: 'traces/:id',
                 handle: h('Trace'),
-                lazy: later('Trace', 'Span waterfall for one request.', 6),
+                lazy: () => import('@/routes/admin/trace'),
               },
-              { path: 'users', handle: h('Users & roles'), lazy: later('Users & roles', 'Identities ↔ personas.', 6) },
+              { path: 'users', handle: h('Users & roles'), lazy: () => import('@/routes/admin/users') },
               {
                 path: 'settings',
                 handle: h('Settings'),
-                lazy: later('Settings', 'Model pricing, USD→INR rate, expiring window.', 6),
+                lazy: () => import('@/routes/admin/settings'),
               },
             ],
           },

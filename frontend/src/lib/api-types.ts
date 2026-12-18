@@ -667,6 +667,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quotes/tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tenants that can be priced */
+        get: operations["quote_tenants_api_quotes_tenants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotes/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Price a tenant, optionally without some rules (what-if) */
+        get: operations["price_api_quotes_price_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DLF Porur: buildings, tenants, risks and rules */
+        get: operations["campus_api_campus_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Knowledge graph, or one rule's Fence Map */
+        get: operations["graph_api_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tokens, cost, latency and errors */
+        get: operations["usage_api_admin_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/traces/{trace_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Span waterfall for one trace */
+        get: operations["trace_detail_api_admin_traces__trace_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sign-in emails and the person they act as */
+        get: operations["users_api_admin_users_get"];
+        /** Map a sign-in email to a person (adds it if new) */
+        put: operations["map_user_api_admin_users_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model pricing and USD→INR rate */
+        get: operations["read_settings_api_admin_settings_get"];
+        /** Save model pricing and USD→INR rate */
+        put: operations["save_settings_api_admin_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -743,6 +881,74 @@ export interface components {
             text?: string | null;
             /** File */
             file?: string | null;
+        };
+        /** BuildingFacts */
+        BuildingFacts: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Flood Zone */
+            flood_zone: string;
+            /** Year Built */
+            year_built: number;
+            /** Has Sprinklers */
+            has_sprinklers: boolean;
+            /** Sprinkler Last Tested */
+            sprinkler_last_tested: string | null;
+            /** Ev Chargers */
+            ev_chargers: number;
+            /**
+             * Fire Noc Valid Till
+             * Format: date
+             */
+            fire_noc_valid_till: string;
+        };
+        /** CampusBuilding */
+        CampusBuilding: {
+            facts: components["schemas"]["BuildingFacts"];
+            /** Building Type */
+            building_type: string;
+            /** Floors */
+            floors: number;
+            /** Sprinkler Test Overdue */
+            sprinkler_test_overdue: boolean;
+            /** Noc Expiring */
+            noc_expiring: boolean;
+            /** Tenants */
+            tenants: components["schemas"]["CampusTenant"][];
+            /** Active Policies */
+            active_policies: number;
+            /** Insured Total */
+            insured_total: number;
+            /** Claims */
+            claims: number;
+            /** Claims Amount */
+            claims_amount: number;
+            /** Rules */
+            rules: components["schemas"]["CampusRule"][];
+        };
+        /** CampusRule */
+        CampusRule: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** CampusTenant */
+        CampusTenant: {
+            /** Id */
+            id: string;
+            /** Company Name */
+            company_name: string;
+            /** Occupancy Type */
+            occupancy_type: string;
+            /** Floor From */
+            floor_from: number;
+            /** Floor To */
+            floor_to: number;
+            /** Sum Insured */
+            sum_insured: number;
         };
         /**
          * Capabilities
@@ -964,6 +1170,19 @@ export interface components {
             /** Tenants Affected */
             tenants_affected: number;
         };
+        /** EdgeOut */
+        EdgeOut: {
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Label */
+            label: string;
+            /** Kind */
+            kind: string;
+        };
         /** EmailPreviewOut */
         EmailPreviewOut: {
             /** To Name */
@@ -999,6 +1218,35 @@ export interface components {
         ExplanationOut: {
             /** Text */
             text: string | null;
+        };
+        /** FactorOut */
+        FactorOut: {
+            /** Factor */
+            factor: string;
+            /** Level */
+            level: string;
+            /** Relativity */
+            relativity: number;
+            /** Running Premium */
+            running_premium: number;
+        };
+        /** FlagOut */
+        FlagOut: {
+            /** Rule Id */
+            rule_id: string;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
+            /** Blocking */
+            blocking: boolean;
+        };
+        /** GraphOut */
+        GraphOut: {
+            /** Nodes */
+            nodes: components["schemas"]["NodeOut"][];
+            /** Edges */
+            edges: components["schemas"]["EdgeOut"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1056,6 +1304,24 @@ export interface components {
             deal_value_lost: number;
             /** Status */
             status: string;
+        };
+        /** IdentityIn */
+        IdentityIn: {
+            /** Email */
+            email: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** IdentityOut */
+        IdentityOut: {
+            /** Email */
+            email: string;
+            /** Display Name */
+            display_name: string | null;
+            /** User Id */
+            user_id: string;
+            /** Last Login At */
+            last_login_at: string | null;
         };
         /** ImportIn */
         ImportIn: {
@@ -1188,6 +1454,30 @@ export interface components {
              */
             view_as_options: components["schemas"]["PersonaOption"][];
         };
+        /** ModelPriceIn */
+        ModelPriceIn: {
+            /** Model */
+            model: string;
+            /** Input Usd Per 1M */
+            input_usd_per_1m?: number | null;
+            /** Cached Input Usd Per 1M */
+            cached_input_usd_per_1m?: number | null;
+            /** Output Usd Per 1M */
+            output_usd_per_1m?: number | null;
+        };
+        /** ModelPriceOut */
+        ModelPriceOut: {
+            /** Model */
+            model: string;
+            /** Kind */
+            kind: string;
+            /** Input Usd Per 1M */
+            input_usd_per_1m: number | null;
+            /** Cached Input Usd Per 1M */
+            cached_input_usd_per_1m: number | null;
+            /** Output Usd Per 1M */
+            output_usd_per_1m: number | null;
+        };
         /** MonthPoint */
         MonthPoint: {
             /** Month */
@@ -1196,6 +1486,23 @@ export interface components {
             lapsed: number;
             /** Hours Saved */
             hours_saved: number;
+        };
+        /** NodeOut */
+        NodeOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Label */
+            label: string;
+            /** Sub */
+            sub: string;
+            /** Status */
+            status: string | null;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
         };
         /** NotificationListOut */
         NotificationListOut: {
@@ -1252,6 +1559,22 @@ export interface components {
             id: string;
             /** Title */
             title: string;
+        };
+        /** PastQuoteOut */
+        PastQuoteOut: {
+            /** Id */
+            id: string;
+            /**
+             * Quote Date
+             * Format: date
+             */
+            quote_date: string;
+            /** Outcome */
+            outcome: string;
+            /** Final Premium */
+            final_premium: number;
+            /** Competitor Premium */
+            competitor_premium: number | null;
         };
         /** PermissionsOut */
         PermissionsOut: {
@@ -1321,6 +1644,51 @@ export interface components {
              * @enum {string}
              */
             role: "staff" | "owner" | "admin";
+        };
+        /** PersonaOut */
+        PersonaOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /** Role */
+            role: string;
+        };
+        /** PriceOut */
+        PriceOut: {
+            tenant: components["schemas"]["TenantOption"];
+            /** Floors */
+            floors: string;
+            building: components["schemas"]["BuildingFacts"];
+            /** Claims Last 3Y */
+            claims_last_3y: number;
+            /** Base Premium */
+            base_premium: number;
+            /** Factors */
+            factors: components["schemas"]["FactorOut"][];
+            /** Model Premium */
+            model_premium: number;
+            /**
+             * All Steps
+             * @description Every rule in force for this tenant, with nothing excluded
+             */
+            all_steps: components["schemas"]["StepOut"][];
+            /**
+             * Steps
+             * @description The waterfall with `without` excluded
+             */
+            steps: components["schemas"]["StepOut"][];
+            /** Final Premium */
+            final_premium: number;
+            /** Price With All Rules */
+            price_with_all_rules: number;
+            /** Without */
+            without: string[];
+            /** Flags */
+            flags: components["schemas"]["FlagOut"][];
+            last_quote: components["schemas"]["PastQuoteOut"] | null;
         };
         /** QuoteOption */
         QuoteOption: {
@@ -1404,6 +1772,21 @@ export interface components {
             reason: string;
             /** Months */
             months: number;
+        };
+        /** RouteRow */
+        RouteRow: {
+            /** Route */
+            route: string;
+            /** Method */
+            method: string;
+            /** Calls */
+            calls: number;
+            /** Errors */
+            errors: number;
+            /** P50 Ms */
+            p50_ms: number;
+            /** P95 Ms */
+            p95_ms: number;
         };
         /** RuleCandidateOut */
         RuleCandidateOut: {
@@ -1726,6 +2109,36 @@ export interface components {
             /** Verdict Reasons */
             verdict_reasons: string[];
         };
+        /** SettingsIn */
+        SettingsIn: {
+            /** Usd Inr Rate */
+            usd_inr_rate?: number | null;
+            /** Models */
+            models: components["schemas"]["ModelPriceIn"][];
+        };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Usd Inr Rate */
+            usd_inr_rate: number | null;
+            /** Models */
+            models: components["schemas"]["ModelPriceOut"][];
+        };
+        /** SlowTrace */
+        SlowTrace: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Status */
+            status: string;
+        };
         /** SourceDocOut */
         SourceDocOut: {
             /** Id */
@@ -1742,6 +2155,27 @@ export interface components {
             body: string;
             /** Highlight */
             highlight: string | null;
+        };
+        /** SpanOut */
+        SpanOut: {
+            /** Id */
+            id: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Offset Ms */
+            offset_ms: number;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Status */
+            status: string;
+            /** Attributes */
+            attributes: {
+                [key: string]: unknown;
+            };
         };
         /** StatusChangeOut */
         StatusChangeOut: {
@@ -1763,6 +2197,19 @@ export interface components {
             /** Hours Saved */
             hours_saved: number;
         };
+        /** StepOut */
+        StepOut: {
+            /** Rule Id */
+            rule_id: string;
+            /** Label */
+            label: string;
+            /** Before */
+            before: number;
+            /** After */
+            after: number;
+            /** Impact */
+            impact: number;
+        };
         /** SweepOut */
         SweepOut: {
             /**
@@ -1774,6 +2221,19 @@ export interface components {
             changes: string[];
             /** Notifications Sent */
             notifications_sent: number;
+        };
+        /** TenantOption */
+        TenantOption: {
+            /** Id */
+            id: string;
+            /** Company Name */
+            company_name: string;
+            /** Building Name */
+            building_name: string;
+            /** Occupancy Type */
+            occupancy_type: string;
+            /** Sum Insured */
+            sum_insured: number;
         };
         /** TimeMachineIn */
         TimeMachineIn: {
@@ -1839,6 +2299,125 @@ export interface components {
             /** Demo Mode */
             demo_mode: boolean;
         };
+        /** TraceCall */
+        TraceCall: {
+            /** Feature */
+            feature: string;
+            /** Model */
+            model: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Cached Tokens */
+            cached_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Reasoning Tokens */
+            reasoning_tokens: number;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Ttft Ms */
+            ttft_ms: number | null;
+            /** Status */
+            status: string;
+        };
+        /** TraceOut */
+        TraceOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string | null;
+            /** User Name */
+            user_name: string | null;
+            /** Spans */
+            spans: components["schemas"]["SpanOut"][];
+            /** Calls */
+            calls: components["schemas"]["TraceCall"][];
+        };
+        /** UsageOut */
+        UsageOut: {
+            /** Days */
+            days: number;
+            totals: components["schemas"]["UsageTotals"];
+            /** By Feature */
+            by_feature: components["schemas"]["UsageRow"][];
+            /** By Model */
+            by_model: components["schemas"]["UsageRow"][];
+            /** By Day */
+            by_day: components["schemas"]["UsageRow"][];
+            /** Routes */
+            routes: components["schemas"]["RouteRow"][];
+            /** Slowest */
+            slowest: components["schemas"]["SlowTrace"][];
+            /** Usd Inr Rate */
+            usd_inr_rate: number | null;
+            /** Pricing Missing */
+            pricing_missing: boolean;
+        };
+        /** UsageRow */
+        UsageRow: {
+            /** Calls */
+            calls: number;
+            /** Errors */
+            errors: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Cached Tokens */
+            cached_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Reasoning Tokens */
+            reasoning_tokens: number;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Unpriced Calls */
+            unpriced_calls: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Ttft Ms */
+            ttft_ms: number | null;
+            /** Key */
+            key: string;
+        };
+        /** UsageTotals */
+        UsageTotals: {
+            /** Calls */
+            calls: number;
+            /** Errors */
+            errors: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Cached Tokens */
+            cached_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Reasoning Tokens */
+            reasoning_tokens: number;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Unpriced Calls */
+            unpriced_calls: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Ttft Ms */
+            ttft_ms: number | null;
+        };
         /** UserOut */
         UserOut: {
             /** Id */
@@ -1861,6 +2440,13 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "left";
+        };
+        /** UsersOut */
+        UsersOut: {
+            /** Identities */
+            identities: components["schemas"]["IdentityOut"][];
+            /** Personas */
+            personas: components["schemas"]["PersonaOut"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -2961,6 +3547,278 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_tenants_api_quotes_tenants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantOption"][];
+                };
+            };
+        };
+    };
+    price_api_quotes_price_get: {
+        parameters: {
+            query: {
+                tenant_id: string;
+                without?: string[];
+                renewal?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campus_api_campus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampusBuilding"][];
+                };
+            };
+        };
+    };
+    graph_api_graph_get: {
+        parameters: {
+            query?: {
+                rule_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usage_api_admin_usage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trace_detail_api_admin_traces__trace_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    users_api_admin_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersOut"];
+                };
+            };
+        };
+    };
+    map_user_api_admin_users_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_settings_api_admin_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    save_settings_api_admin_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
                 };
             };
             /** @description Validation Error */

@@ -1382,6 +1382,378 @@
           }
         }
       }
+    },
+    "/api/quotes/tenants": {
+      "get": {
+        "tags": [
+          "explore"
+        ],
+        "summary": "Tenants that can be priced",
+        "operationId": "quote_tenants_api_quotes_tenants_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TenantOption"
+                  },
+                  "type": "array",
+                  "title": "Response Quote Tenants Api Quotes Tenants Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quotes/price": {
+      "get": {
+        "tags": [
+          "explore"
+        ],
+        "summary": "Price a tenant, optionally without some rules (what-if)",
+        "operationId": "price_api_quotes_price_get",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 20,
+              "default": [],
+              "title": "Without"
+            }
+          },
+          {
+            "name": "renewal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Renewal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campus": {
+      "get": {
+        "tags": [
+          "explore"
+        ],
+        "summary": "DLF Porur: buildings, tenants, risks and rules",
+        "operationId": "campus_api_campus_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampusBuilding"
+                  },
+                  "type": "array",
+                  "title": "Response Campus Api Campus Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph": {
+      "get": {
+        "tags": [
+          "explore"
+        ],
+        "summary": "Knowledge graph, or one rule's Fence Map",
+        "operationId": "graph_api_graph_get",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/usage": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Tokens, cost, latency and errors",
+        "operationId": "usage_api_admin_usage_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/traces/{trace_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Span waterfall for one trace",
+        "operationId": "trace_detail_api_admin_traces__trace_id__get",
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Sign-in emails and the person they act as",
+        "operationId": "users_api_admin_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Map a sign-in email to a person (adds it if new)",
+        "operationId": "map_user_api_admin_users_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/settings": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Model pricing and USD\u2192INR rate",
+        "operationId": "read_settings_api_admin_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Save model pricing and USD\u2192INR rate",
+        "operationId": "save_settings_api_admin_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1585,6 +1957,187 @@
         },
         "type": "object",
         "title": "Body_rule_finder_api_ai_rule_finder_post"
+      },
+      "BuildingFacts": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "flood_zone": {
+            "type": "string",
+            "title": "Flood Zone"
+          },
+          "year_built": {
+            "type": "integer",
+            "title": "Year Built"
+          },
+          "has_sprinklers": {
+            "type": "boolean",
+            "title": "Has Sprinklers"
+          },
+          "sprinkler_last_tested": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sprinkler Last Tested"
+          },
+          "ev_chargers": {
+            "type": "integer",
+            "title": "Ev Chargers"
+          },
+          "fire_noc_valid_till": {
+            "type": "string",
+            "format": "date",
+            "title": "Fire Noc Valid Till"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "flood_zone",
+          "year_built",
+          "has_sprinklers",
+          "sprinkler_last_tested",
+          "ev_chargers",
+          "fire_noc_valid_till"
+        ],
+        "title": "BuildingFacts"
+      },
+      "CampusBuilding": {
+        "properties": {
+          "facts": {
+            "$ref": "#/components/schemas/BuildingFacts"
+          },
+          "building_type": {
+            "type": "string",
+            "title": "Building Type"
+          },
+          "floors": {
+            "type": "integer",
+            "title": "Floors"
+          },
+          "sprinkler_test_overdue": {
+            "type": "boolean",
+            "title": "Sprinkler Test Overdue"
+          },
+          "noc_expiring": {
+            "type": "boolean",
+            "title": "Noc Expiring"
+          },
+          "tenants": {
+            "items": {
+              "$ref": "#/components/schemas/CampusTenant"
+            },
+            "type": "array",
+            "title": "Tenants"
+          },
+          "active_policies": {
+            "type": "integer",
+            "title": "Active Policies"
+          },
+          "insured_total": {
+            "type": "number",
+            "title": "Insured Total"
+          },
+          "claims": {
+            "type": "integer",
+            "title": "Claims"
+          },
+          "claims_amount": {
+            "type": "number",
+            "title": "Claims Amount"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/CampusRule"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facts",
+          "building_type",
+          "floors",
+          "sprinkler_test_overdue",
+          "noc_expiring",
+          "tenants",
+          "active_policies",
+          "insured_total",
+          "claims",
+          "claims_amount",
+          "rules"
+        ],
+        "title": "CampusBuilding"
+      },
+      "CampusRule": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "CampusRule"
+      },
+      "CampusTenant": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "occupancy_type": {
+            "type": "string",
+            "title": "Occupancy Type"
+          },
+          "floor_from": {
+            "type": "integer",
+            "title": "Floor From"
+          },
+          "floor_to": {
+            "type": "integer",
+            "title": "Floor To"
+          },
+          "sum_insured": {
+            "type": "integer",
+            "title": "Sum Insured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_name",
+          "occupancy_type",
+          "floor_from",
+          "floor_to",
+          "sum_insured"
+        ],
+        "title": "CampusTenant"
       },
       "Capabilities": {
         "properties": {
@@ -2225,6 +2778,39 @@
         ],
         "title": "DoubleChargeRowOut"
       },
+      "EdgeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "label",
+          "kind"
+        ],
+        "title": "EdgeOut"
+      },
       "EmailPreviewOut": {
         "properties": {
           "to_name": {
@@ -2311,6 +2897,86 @@
           "text"
         ],
         "title": "ExplanationOut"
+      },
+      "FactorOut": {
+        "properties": {
+          "factor": {
+            "type": "string",
+            "title": "Factor"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "relativity": {
+            "type": "number",
+            "title": "Relativity"
+          },
+          "running_premium": {
+            "type": "number",
+            "title": "Running Premium"
+          }
+        },
+        "type": "object",
+        "required": [
+          "factor",
+          "level",
+          "relativity",
+          "running_premium"
+        ],
+        "title": "FactorOut"
+      },
+      "FlagOut": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "blocking": {
+            "type": "boolean",
+            "title": "Blocking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "kind",
+          "message",
+          "blocking"
+        ],
+        "title": "FlagOut"
+      },
+      "GraphOut": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeOut"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeOut"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2450,6 +3116,69 @@
           "status"
         ],
         "title": "HoursByRule"
+      },
+      "IdentityIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "user_id"
+        ],
+        "title": "IdentityIn"
+      },
+      "IdentityOut": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "display_name",
+          "user_id",
+          "last_login_at"
+        ],
+        "title": "IdentityOut"
       },
       "ImportIn": {
         "properties": {
@@ -2833,6 +3562,112 @@
         ],
         "title": "MeOut"
       },
+      "ModelPriceIn": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "input_usd_per_1m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Usd Per 1M"
+          },
+          "cached_input_usd_per_1m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Usd Per 1M"
+          },
+          "output_usd_per_1m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Usd Per 1M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "ModelPriceIn"
+      },
+      "ModelPriceOut": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "input_usd_per_1m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Usd Per 1M"
+          },
+          "cached_input_usd_per_1m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Usd Per 1M"
+          },
+          "output_usd_per_1m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Usd Per 1M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "kind",
+          "input_usd_per_1m",
+          "cached_input_usd_per_1m",
+          "output_usd_per_1m"
+        ],
+        "title": "ModelPriceOut"
+      },
       "MonthPoint": {
         "properties": {
           "month": {
@@ -2855,6 +3690,52 @@
           "hours_saved"
         ],
         "title": "MonthPoint"
+      },
+      "NodeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "sub": {
+            "type": "string",
+            "title": "Sub"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "label",
+          "sub",
+          "status",
+          "data"
+        ],
+        "title": "NodeOut"
       },
       "NotificationListOut": {
         "properties": {
@@ -3035,6 +3916,47 @@
         ],
         "title": "ParsedRuleOut"
       },
+      "PastQuoteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "quote_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Quote Date"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "final_premium": {
+            "type": "number",
+            "title": "Final Premium"
+          },
+          "competitor_premium": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competitor Premium"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "quote_date",
+          "outcome",
+          "final_premium",
+          "competitor_premium"
+        ],
+        "title": "PastQuoteOut"
+      },
       "PermissionsOut": {
         "properties": {
           "can_decide": {
@@ -3194,6 +4116,133 @@
           "role"
         ],
         "title": "PersonaOption"
+      },
+      "PersonaOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "title",
+          "role"
+        ],
+        "title": "PersonaOut"
+      },
+      "PriceOut": {
+        "properties": {
+          "tenant": {
+            "$ref": "#/components/schemas/TenantOption"
+          },
+          "floors": {
+            "type": "string",
+            "title": "Floors"
+          },
+          "building": {
+            "$ref": "#/components/schemas/BuildingFacts"
+          },
+          "claims_last_3y": {
+            "type": "integer",
+            "title": "Claims Last 3Y"
+          },
+          "base_premium": {
+            "type": "number",
+            "title": "Base Premium"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/FactorOut"
+            },
+            "type": "array",
+            "title": "Factors"
+          },
+          "model_premium": {
+            "type": "number",
+            "title": "Model Premium"
+          },
+          "all_steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "type": "array",
+            "title": "All Steps",
+            "description": "Every rule in force for this tenant, with nothing excluded"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "type": "array",
+            "title": "Steps",
+            "description": "The waterfall with `without` excluded"
+          },
+          "final_premium": {
+            "type": "number",
+            "title": "Final Premium"
+          },
+          "price_with_all_rules": {
+            "type": "number",
+            "title": "Price With All Rules"
+          },
+          "without": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Without"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/FlagOut"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "last_quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PastQuoteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant",
+          "floors",
+          "building",
+          "claims_last_3y",
+          "base_premium",
+          "factors",
+          "model_premium",
+          "all_steps",
+          "steps",
+          "final_premium",
+          "price_with_all_rules",
+          "without",
+          "flags",
+          "last_quote"
+        ],
+        "title": "PriceOut"
       },
       "QuoteOption": {
         "properties": {
@@ -3436,6 +4485,44 @@
           "months"
         ],
         "title": "ReviveIn"
+      },
+      "RouteRow": {
+        "properties": {
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          },
+          "p50_ms": {
+            "type": "number",
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "type": "number",
+            "title": "P95 Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route",
+          "method",
+          "calls",
+          "errors",
+          "p50_ms",
+          "p95_ms"
+        ],
+        "title": "RouteRow"
       },
       "RuleCandidateOut": {
         "properties": {
@@ -4345,6 +5432,98 @@
         ],
         "title": "ScorecardOut"
       },
+      "SettingsIn": {
+        "properties": {
+          "usd_inr_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usd Inr Rate"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelPriceIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "title": "SettingsIn"
+      },
+      "SettingsOut": {
+        "properties": {
+          "usd_inr_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usd Inr Rate"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelPriceOut"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usd_inr_rate",
+          "models"
+        ],
+        "title": "SettingsOut"
+      },
+      "SlowTrace": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "started_at",
+          "duration_ms",
+          "status"
+        ],
+        "title": "SlowTrace"
+      },
       "SourceDocOut": {
         "properties": {
           "id": {
@@ -4410,6 +5589,62 @@
         ],
         "title": "SourceDocOut"
       },
+      "SpanOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "offset_ms": {
+            "type": "integer",
+            "title": "Offset Ms"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "parent_id",
+          "name",
+          "kind",
+          "offset_ms",
+          "duration_ms",
+          "status",
+          "attributes"
+        ],
+        "title": "SpanOut"
+      },
       "StatusChangeOut": {
         "properties": {
           "rule_id": {
@@ -4457,6 +5692,39 @@
         ],
         "title": "StatusChangeOut"
       },
+      "StepOut": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "after": {
+            "type": "number",
+            "title": "After"
+          },
+          "impact": {
+            "type": "number",
+            "title": "Impact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "label",
+          "before",
+          "after",
+          "impact"
+        ],
+        "title": "StepOut"
+      },
       "SweepOut": {
         "properties": {
           "today": {
@@ -4483,6 +5751,39 @@
           "notifications_sent"
         ],
         "title": "SweepOut"
+      },
+      "TenantOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "building_name": {
+            "type": "string",
+            "title": "Building Name"
+          },
+          "occupancy_type": {
+            "type": "string",
+            "title": "Occupancy Type"
+          },
+          "sum_insured": {
+            "type": "integer",
+            "title": "Sum Insured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_name",
+          "building_name",
+          "occupancy_type",
+          "sum_insured"
+        ],
+        "title": "TenantOption"
       },
       "TimeMachineIn": {
         "properties": {
@@ -4636,6 +5937,413 @@
         ],
         "title": "TodayOut"
       },
+      "TraceCall": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "title": "Input Tokens"
+          },
+          "cached_tokens": {
+            "type": "integer",
+            "title": "Cached Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          },
+          "reasoning_tokens": {
+            "type": "integer",
+            "title": "Reasoning Tokens"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms"
+          },
+          "ttft_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ttft Ms"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "model",
+          "input_tokens",
+          "cached_tokens",
+          "output_tokens",
+          "reasoning_tokens",
+          "cost_usd",
+          "latency_ms",
+          "ttft_ms",
+          "status"
+        ],
+        "title": "TraceCall"
+      },
+      "TraceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Name"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/SpanOut"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/TraceCall"
+            },
+            "type": "array",
+            "title": "Calls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "started_at",
+          "duration_ms",
+          "status",
+          "error",
+          "user_name",
+          "spans",
+          "calls"
+        ],
+        "title": "TraceOut"
+      },
+      "UsageOut": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/UsageTotals"
+          },
+          "by_feature": {
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            },
+            "type": "array",
+            "title": "By Feature"
+          },
+          "by_model": {
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            },
+            "type": "array",
+            "title": "By Model"
+          },
+          "by_day": {
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            },
+            "type": "array",
+            "title": "By Day"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteRow"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
+          "slowest": {
+            "items": {
+              "$ref": "#/components/schemas/SlowTrace"
+            },
+            "type": "array",
+            "title": "Slowest"
+          },
+          "usd_inr_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usd Inr Rate"
+          },
+          "pricing_missing": {
+            "type": "boolean",
+            "title": "Pricing Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "totals",
+          "by_feature",
+          "by_model",
+          "by_day",
+          "routes",
+          "slowest",
+          "usd_inr_rate",
+          "pricing_missing"
+        ],
+        "title": "UsageOut"
+      },
+      "UsageRow": {
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "title": "Input Tokens"
+          },
+          "cached_tokens": {
+            "type": "integer",
+            "title": "Cached Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          },
+          "reasoning_tokens": {
+            "type": "integer",
+            "title": "Reasoning Tokens"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "unpriced_calls": {
+            "type": "integer",
+            "title": "Unpriced Calls"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Ms"
+          },
+          "ttft_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ttft Ms"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calls",
+          "errors",
+          "input_tokens",
+          "cached_tokens",
+          "output_tokens",
+          "reasoning_tokens",
+          "cost_usd",
+          "unpriced_calls",
+          "p50_ms",
+          "p95_ms",
+          "ttft_ms",
+          "key"
+        ],
+        "title": "UsageRow"
+      },
+      "UsageTotals": {
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "title": "Input Tokens"
+          },
+          "cached_tokens": {
+            "type": "integer",
+            "title": "Cached Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          },
+          "reasoning_tokens": {
+            "type": "integer",
+            "title": "Reasoning Tokens"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "unpriced_calls": {
+            "type": "integer",
+            "title": "Unpriced Calls"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Ms"
+          },
+          "ttft_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ttft Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calls",
+          "errors",
+          "input_tokens",
+          "cached_tokens",
+          "output_tokens",
+          "reasoning_tokens",
+          "cost_usd",
+          "unpriced_calls",
+          "p50_ms",
+          "p95_ms",
+          "ttft_ms"
+        ],
+        "title": "UsageTotals"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -4687,6 +6395,30 @@
           "status"
         ],
         "title": "UserOut"
+      },
+      "UsersOut": {
+        "properties": {
+          "identities": {
+            "items": {
+              "$ref": "#/components/schemas/IdentityOut"
+            },
+            "type": "array",
+            "title": "Identities"
+          },
+          "personas": {
+            "items": {
+              "$ref": "#/components/schemas/PersonaOut"
+            },
+            "type": "array",
+            "title": "Personas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identities",
+          "personas"
+        ],
+        "title": "UsersOut"
       },
       "ValidationError": {
         "properties": {

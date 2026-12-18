@@ -11,7 +11,7 @@ import {
   TriangleAlertIcon,
   UserRoundCogIcon,
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/layout/page'
@@ -429,6 +429,8 @@ function LapsedCard({ rule }: { rule: RuleDetail }) {
   )
 }
 
+const FenceMap = lazy(() => import('@/components/graph/fence-map').then((m) => ({ default: m.FenceMap })))
+
 export function RuleDetailView({
   rule,
   today,
@@ -600,5 +602,18 @@ export function Component() {
         </div>
       </div>
     )
-  return <RuleDetailView rule={rule} today={today.today} />
+  return (
+    <RuleDetailView
+      key={rule.id}
+      rule={rule}
+      today={today.today}
+      slots={{
+        fenceMap: (
+          <Suspense fallback={<Skeleton className="h-[520px] rounded-xl" />}>
+            <FenceMap ruleId={rule.id} />
+          </Suspense>
+        ),
+      }}
+    />
+  )
 }
