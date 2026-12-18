@@ -1,0 +1,23 @@
+name: Daily lapse sweep
+# Needs two repository secrets: API_URL (e.g. https://chesterton-api.vercel.app) and CRON_SECRET (same as the backend's).
+on:
+  schedule:
+    - cron: '30 0 * * *' # 06:00 IST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the sweep
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::API_URL or CRON_SECRET is not set; skipping."
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST -H "Authorization: Bearer $CRON_SECRET" "$API_URL/api/cron/lapse-sweep"

@@ -145,10 +145,10 @@ export function Component() {
                         />
                       )}
                       <Bar dataKey="base" stackId="w" fill="transparent" isAnimationActive={false} />
-                      <Bar dataKey="model" stackId="w" fill="var(--brand)" radius={4} maxBarSize={64} />
-                      <Bar dataKey="up" stackId="w" fill="var(--status-overdue)" radius={4} maxBarSize={64} />
-                      <Bar dataKey="down" stackId="w" fill="var(--status-active)" radius={4} maxBarSize={64} />
-                      <Bar dataKey="final" stackId="w" fill="var(--ink)" radius={4} maxBarSize={64} />
+                      <Bar dataKey="model" stackId="w" fill="var(--brand)" radius={4} maxBarSize={64} isAnimationActive={false} />
+                      <Bar dataKey="up" stackId="w" fill="var(--status-overdue)" radius={4} maxBarSize={64} isAnimationActive={false} />
+                      <Bar dataKey="down" stackId="w" fill="var(--status-active)" radius={4} maxBarSize={64} isAnimationActive={false} />
+                      <Bar dataKey="final" stackId="w" fill="var(--ink)" radius={4} maxBarSize={64} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

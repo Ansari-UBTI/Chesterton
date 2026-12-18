@@ -60,9 +60,9 @@ export function SimulatedDatePill() {
   if (isLoading || !data) return <Skeleton className="h-8 w-44 rounded-full" />
 
   const pill = (
-    <span className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-surface px-3 text-[13px] shadow-sm">
+    <span className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-3 text-[13px] shadow-sm">
       <CalendarDaysIcon aria-hidden className="size-4 text-sunset-2" />
-      <span className="hidden text-muted sm:inline">Today in Chesterton:</span>
+      <span className="hidden text-muted xl:inline">Today in Chesterton:</span>
       <span className="num font-medium" data-testid="simulated-today">
         {formatDate(data.today)}
       </span>

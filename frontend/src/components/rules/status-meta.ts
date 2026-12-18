@@ -27,7 +27,7 @@ export const STATUS_META: Record<DisplayStatus, StatusMeta> = {
   lapsed: { label: 'Lapsed', icon: CircleSlashIcon, color: 'var(--status-lapsed)', hint: 'Nobody stood behind it. No longer applied, kept on record, can be restored.' },
   renewed: { label: 'Renewed', icon: RefreshCwIcon, color: 'var(--status-active)', hint: 'Its owner justified it and renewed it.' },
   escalated: { label: 'Escalated', icon: ShieldAlertIcon, color: 'var(--status-escalated)', hint: 'Critical rule past expiry: the Chief Actuary must decide. Still enforced.' },
-  orphaned: { label: 'Orphaned', icon: UserXIcon, color: 'var(--status-orphan)', hint: 'Its owner left the company. The Chief Actuary is accountable until she reassigns it.' },
+  orphaned: { label: 'Orphaned', icon: UserXIcon, color: 'var(--status-orphan)', hint: 'Its owner left the company. The Chief Actuary is accountable until it is reassigned.' },
   restored: { label: 'Restored', icon: RotateCcwIcon, color: 'var(--brand)', hint: 'Lapsed, then brought back with a reason.' },
   retired: { label: 'Retired', icon: ArchiveIcon, color: 'var(--status-lapsed)', hint: 'Retired on purpose.' },
 }

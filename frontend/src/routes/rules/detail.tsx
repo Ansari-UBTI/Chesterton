@@ -297,7 +297,7 @@ function OwnerCard({ rule }: { rule: RuleDetail }) {
         {orphan ? (
           <p className="rounded-lg bg-status-orphan/10 p-3 text-sm">
             <strong>{rule.owner.name}</strong> left the company. <strong>{rule.accountable.name}</strong> (Chief Actuary) is
-            accountable until she reassigns it.
+            accountable until it is reassigned.
           </p>
         ) : (
           <p className="text-sm text-muted">{rule.owner.title}</p>

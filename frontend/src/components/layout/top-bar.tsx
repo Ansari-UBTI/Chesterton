@@ -82,7 +82,7 @@ function UserMenu() {
           className="flex items-center gap-2 rounded-full p-0.5 pr-0.5 hover:bg-surface-2 md:pr-3"
         >
           <Avatar name={me.user.name} />
-          <span className="hidden text-left leading-tight md:block">
+          <span className="hidden whitespace-nowrap text-left leading-tight lg:block">
             <span className="block text-[13px] font-medium">{me.user.name}</span>
             <span className="block text-xs capitalize text-muted">{me.user.role}</span>
           </span>

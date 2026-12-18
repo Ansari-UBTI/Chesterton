@@ -80,6 +80,17 @@ In `backend/.env`:
 Stricter option for production: on the registration, **Expose an API** with scope `access_as_user`, then set
 `ENTRA_AUTH_MODE=access_token`. The SPA then requests a real access token for the API and the backend also checks `scp`.
 
+## Deploy to Vercel
+The repo is **two Vercel projects**. Deploying the repo root fails with `FASTAPI_ENTRYPOINT_NOT_FOUND`.
+
+| Project | Root Directory | Environment variables |
+|---|---|---|
+| API | `backend` | Everything in `backend/.env.example`, with `APP_ENV=production`, `E2E_TEST_MODE=false`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, `CORS_ORIGINS=https://<web project>.vercel.app` |
+| Web | `frontend` | `VITE_API_BASE_URL=https://<api project>.vercel.app` (no trailing slash) |
+
+Deploy the API first, then the web project. Then add `https://<web project>.vercel.app/` as a Single-page application
+redirect URI in Entra. For the daily lapse sweep, add the repository secrets `API_URL` and `CRON_SECRET`.
+
 ## Roles and access
 | Role | Can do |
 |---|---|
@@ -89,6 +100,5 @@ Stricter option for production: on the registration, **Expose an API** with scop
 
 - Emails listed in `ADMIN_EMAILS` (comma-separated) become **Platform Admin** on first sign-in.
 - Any other Microsoft account becomes a new **staff** user on first sign-in.
-- Admins assign roles to emails in **Admin → Users** (built in Phase 6). Until then, map an email in the Neon SQL Editor:
-  `INSERT INTO auth_identities (email, user_id) VALUES ('teammate@company.com', 'U05');` (U05 = Arjun, owner).
+- Admins assign roles to emails in **Admin → Users & roles**.
 - With `DEMO_MODE=true`, an admin can "View as" any demo persona from the user menu to show the other roles.

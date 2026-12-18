@@ -40,13 +40,13 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - [x] Self-contained `frontend/` (npm scripts incl. `gen:api`) and `backend/` (uv), README with run steps
 - [x] Verify: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, backend starts, `/api/me` + persona switch with dev sign-in (checked against a temporary local Postgres, since removed)
 - [ ] Verify `/api/me` with a real Entra token (needs real Entra app registrations + `backend/.env` / `frontend/.env.local`)
-- [ ] Verify against Neon (needs real `DATABASE_URL`)
+- [x] Verify against Neon (needs real `DATABASE_URL`)
 
 ### Phase 2: Domain + tests
 - [x] `backend/app/domain/`: lifecycle (display status, creation validation, decide, revive, request revival, reassign, sweep), notifications (14/7/1-day reminders, email preview), pricing (model premium, rules, flags, price_without), double_charge, scorecard, savings
 - [x] Display statuses: active, expiring (≤ 14 days), overdue (transitional, before the sweep), lapsed, renewed, escalated, orphaned (accountable = Chief Actuary U07), restored
 - [x] `backend/tests/domain/fixtures.py` (typed copy of seed rows) + pytest suite incl. boundaries (14 days, expiry day, day after) and the demo check
-- [ ] AI schema validation tests (Pydantic): Phase 4
+- [x] AI schema validation tests (Pydantic): Phase 4
 
 ### Phase 3: Core screens + notifications
 - [x] Additive migration `backend/app/db/migrations/001_notification_reminders.sql` (`notifications.dedupe_key`, `created_at`, indexes), applied at API start, by `app.db.migrate` and after `app.scripts.seed`
@@ -57,18 +57,20 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - [x] Playwright-only test sign-in (`VITE_E2E_TEST_LOGIN` build flag + backend `E2E_TEST_MODE`)
 
 ### Phase 4: AI layer
-- [ ] `app/ai/client.py` wrapper + `app/obs` (traces, spans, llm_calls, cost)
-- [ ] Embed script, RAG retrieval, graph context
-- [ ] 7 features: Rule Finder, Ask Chesterton (SSE), Justification Checker, Double-Charge explainer, Lighter-Rule, What-If, Cost Report Parser
-- [ ] Chat drawer UI with citations
+- [x] `app/ai/client.py` wrapper + `app/obs` (traces, spans, llm_calls, cost)
+- [x] Embed script, RAG retrieval, graph context
+- [x] 7 features: Rule Finder, Ask Chesterton (SSE), Justification Checker, Double-Charge explainer, Lighter-Rule, What-If, Cost Report Parser
+- [x] Chat drawer UI with citations
 
 ### Phase 5: Visual layer
-- [ ] Campus view, Quote Workbench waterfall + what-if, Fence Map + full knowledge graph
+- [x] Campus view, Quote Workbench waterfall + what-if, Fence Map + full knowledge graph
 
 ### Phase 6: Admin
-- [ ] Usage & Metrics, trace waterfall, users & identities, settings (model pricing, USD→INR, window)
+- [x] Usage & Metrics, trace waterfall, users & identities, settings (model pricing, USD→INR)
 
 ### Phase 7: Hardening
-- [ ] Playwright demo check, CI (frontend + backend jobs), lapse-sweep scheduled workflow
-- [ ] Error/loading states, code-splitting, Dockerfile, `vercel.json`, `.env.example` split, README draft
+- [x] CI (frontend + backend jobs), lapse-sweep scheduled workflow
+- [ ] Playwright demo check
+- [x] Error/loading states, code-splitting, `vercel.json`, README draft
+- [ ] Dockerfile (only if the API goes to Azure)
 - [ ] Final `npm run build && npm test`
