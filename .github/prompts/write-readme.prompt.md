@@ -1,0 +1,5 @@
+---
+description: Write the hackathon README for Chesterton
+---
+Write `README.md` for judges. Read `CLAUDE.md`, the skills and the actual code first; describe only what exists.
+Sections: hero (logo, tagline, live link placeholder `{{LIVE_URL}}`, screenshot placeholders under `docs/screenshots/`), The problem (3 sentences + the R01 story), What Chesterton does (owner, reason, expiry, auto-lapse, cost reports, dashboard), Roles (staff, process owner, admin) with permission table, AI features (7) with "AI advises, humans decide", Architecture diagram in Mermaid (Next.js on Vercel, Neon Postgres + pgvector, Azure OpenAI gpt-6-sol + ada-002, Entra ID), Data model (main tables), **Demo check** steps (Time Machine +14 days → R01, R04 lapse; R06 escalates; Reset demo), Tests (how to run, list of what is covered, coverage %), How we used GitHub Copilot (summarise `docs/AI_DEV_LOG.md`: Claude Code for scaffold, Copilot agent mode, prompt files, custom instructions, code review, coding agent), Local setup, Environment variables table, Deployment (Vercel), Team, "All data is fictional" note. Plain English, scannable, no marketing fluff.

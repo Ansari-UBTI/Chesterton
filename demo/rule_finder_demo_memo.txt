@@ -1,0 +1,14 @@
+Underwriting Circular UC-2023-07
+Author: Lakshmi Narayanan, Head of Underwriting
+Date: 18 July 2023
+Subject: Aerosol and perfume stock in The Hub retail units
+
+Background: On 2 July 2023 aerosol cans stored in the back room of a Hub retail unit burst during a small electrical fire, spreading the fire quickly to the neighbouring unit. The loss was Rs 38 lakh.
+
+Decisions, effective immediately:
+1. Retail tenants in The Hub that store more than 500 aerosol or perfume units must be charged an additional 15% loading on the final premium.
+2. These tenants must submit a monthly stock declaration to the underwriter before the 5th of every month.
+
+Reason: Pressurised and alcohol-based stock makes small fires spread fast in shared mall corridors. Our model does not have a stock-hazard variable.
+
+Review: To be reviewed once the mall installs the planned sprinkler upgrade in retail back rooms.
