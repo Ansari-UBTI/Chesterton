@@ -4,8 +4,8 @@ How we built Chesterton with AI pair programming. One entry per working session.
 
 | # | Date | Tool & model | What we asked | What the AI built | How we verified |
 |---|---|---|---|---|---|
-| 0 | | Claude Code (Opus) | Read CLAUDE.md + skills, plan phases | `docs/PLAN.md` | Reviewed plan as a team |
-| 1 | | Claude Code (Opus) | Phase 1: foundation, auth, layout | | `npm run build`, Microsoft login works |
+| 0 | 2026-12-18 | Claude Code (Opus 5.5) | Read CLAUDE.md, the 6 skills and `db/chesterton_neon.sql`; plan phases for the React + Vite / FastAPI stack | `docs/PLAN.md` (phases, checklist, stack decisions: TS 6.0 for typescript-eslint, dev/E2E test login, PGlite local DB) | Reviewed plan |
+| 1 | 2026-12-18 | Claude Code (Opus 5.5) | Phase 1: foundation, auth, layout | FastAPI backend (settings, SQLAlchemy models for every table, Entra JWT validation with cached JWKS, `get_current_user` real→effective user, role guards, signed persona cookie, `/api/me`, `/api/settings/today`, `/api/session/view-as`, RFC 7807 errors, request-timing logs). React 19 + Vite 8 SPA (Tailwind v4 Dusk tokens, shadcn-style UI, React Router lazy routes + guards, TanStack Query, typed OpenAPI client, MSAL redirect flow), app shell, `/login`. `npm run db:local` (PGlite + pgvector seeded from the SQL file) | `npm run lint/typecheck/test/build` green (12 pytest incl. RS256 token checks, 9 Vitest); `/api/me`, persona switch, role gate checked in the browser with dev sign-in against the local DB. **Not yet verified with a real Entra token (needs real env values).** |
 | 2 | | Claude Code (Opus) | Phase 2: domain + tests | | `npm test` green |
 | | | GitHub Copilot (Agent mode, Claude Opus 5.5) | | | |
 | | | Copilot code review | | | |

@@ -1,0 +1,410 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Chesterton API",
+    "description": "Every rule is a fence. Find out why it's there, or let it go. (Demo data only.)",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Current (effective) user",
+        "operationId": "get_me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/today": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Simulated business date",
+        "operationId": "get_simulated_today_api_settings_today_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session/view-as": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Demo persona switcher (admin, DEMO_MODE only)",
+        "operationId": "view_as_api_session_view_as_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewAsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Capabilities": {
+        "properties": {
+          "decide_own_rules": {
+            "type": "boolean",
+            "title": "Decide Own Rules"
+          },
+          "import_rules": {
+            "type": "boolean",
+            "title": "Import Rules"
+          },
+          "manage_orphans_and_escalations": {
+            "type": "boolean",
+            "title": "Manage Orphans And Escalations"
+          },
+          "admin": {
+            "type": "boolean",
+            "title": "Admin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decide_own_rules",
+          "import_rules",
+          "manage_orphans_and_escalations",
+          "admin"
+        ],
+        "title": "Capabilities",
+        "description": "What the effective user may do. UI hint only: the server re-checks on every request."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unconfigured",
+              "error"
+            ],
+            "title": "Database"
+          },
+          "ai": {
+            "type": "string",
+            "enum": [
+              "configured",
+              "unconfigured"
+            ],
+            "title": "Ai"
+          },
+          "auth": {
+            "type": "string",
+            "enum": [
+              "entra",
+              "entra+test",
+              "test",
+              "unconfigured"
+            ],
+            "title": "Auth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "ai",
+          "auth"
+        ],
+        "title": "HealthOut"
+      },
+      "MeOut": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "real_user": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "viewing_as": {
+            "type": "boolean",
+            "title": "Viewing As"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "demo_mode": {
+            "type": "boolean",
+            "title": "Demo Mode"
+          },
+          "view_as_options": {
+            "items": {
+              "$ref": "#/components/schemas/PersonaOption"
+            },
+            "type": "array",
+            "title": "View As Options",
+            "description": "Personas the real user may switch to (admins in demo mode only)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "real_user",
+          "viewing_as",
+          "capabilities",
+          "demo_mode",
+          "view_as_options"
+        ],
+        "title": "MeOut"
+      },
+      "PersonaOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "owner",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "title",
+          "role"
+        ],
+        "title": "PersonaOption"
+      },
+      "TodayOut": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "expiring_window_days": {
+            "type": "integer",
+            "title": "Expiring Window Days"
+          },
+          "demo_mode": {
+            "type": "boolean",
+            "title": "Demo Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "expiring_window_days",
+          "demo_mode"
+        ],
+        "title": "TodayOut"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "persona": {
+            "type": "string",
+            "title": "Persona"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "owner",
+              "admin"
+            ],
+            "title": "Role"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "left"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "persona",
+          "role",
+          "title",
+          "status"
+        ],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ViewAsIn": {
+        "properties": {
+          "persona_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persona Id",
+            "description": "User id to view as, or null to stop."
+          }
+        },
+        "type": "object",
+        "title": "ViewAsIn"
+      }
+    }
+  }
+}

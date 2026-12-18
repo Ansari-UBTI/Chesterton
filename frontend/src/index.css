@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Dusk design tokens (ui-design-system skill)
+   ------------------------------------------------------------------ */
+:root {
+  --background: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #f1f1f7;
+  --border: #e6e7ef;
+  --ink: #0f1222;
+  --muted: #6b6f86;
+
+  --brand: #3b3fd8;
+  --brand-ink: #ffffff;
+  --brand-soft: #ebebfd;
+
+  --status-active: #10b981;
+  --status-expiring: #f59e0b;
+  --status-overdue: #f97316;
+  --status-orphan: #8b5cf6;
+  --status-lapsed: #94a3b8;
+  --status-escalated: #ef4444;
+
+  --sunset: linear-gradient(135deg, #fdb45c 0%, #f2704e 45%, #c2417a 100%);
+  --sunset-1: #fdb45c;
+  --sunset-2: #f2704e;
+  --sunset-3: #c2417a;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(15 18 34 / 0.06);
+  --radius: 0.75rem;
+  --radius-card: 1rem;
+
+  /* shadcn-compatible aliases */
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted-bg: var(--surface-2);
+  --muted-foreground: var(--muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--status-escalated);
+  --input: var(--border);
+  --ring: var(--brand);
+}
+
+.dark {
+  --background: #0b0d17;
+  --surface: #12152a;
+  --surface-2: #1a1e36;
+  --border: #23263d;
+  --ink: #e9eaf5;
+  --muted: #9497b0;
+
+  --brand: #6e72ff;
+  --brand-ink: #ffffff;
+  --brand-soft: #1f2250;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-status-active: var(--status-active);
+  --color-status-expiring: var(--status-expiring);
+  --color-status-overdue: var(--status-overdue);
+  --color-status-orphan: var(--status-orphan);
+  --color-status-lapsed: var(--status-lapsed);
+  --color-status-escalated: var(--status-escalated);
+
+  --color-sunset-1: var(--sunset-1);
+  --color-sunset-2: var(--sunset-2);
+  --color-sunset-3: var(--sunset-3);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius-card);
+
+  --shadow-soft: var(--shadow-soft);
+
+  /* 12/14/16/20/28/40 type scale */
+  --text-2xs: 0.75rem;
+  --text-display: 2.5rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--background);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 25%, transparent);
+  }
+}
+
+@layer utilities {
+  .bg-sunset {
+    background-image: var(--sunset);
+  }
+  .text-sunset {
+    background-image: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: color-mix(in oklab, var(--surface) 72%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Brand motion (login horizon). Disabled for reduced motion.
+   ------------------------------------------------------------------ */
+@keyframes sun-sink {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+@keyframes horizon-drift {
+  0%,
+  100% {
+    background-position: 50% 0%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+.animate-sun-sink {
+  animation: sun-sink 6s ease-in-out infinite;
+}
+.animate-horizon {
+  background-size: 100% 200%;
+  animation: horizon-drift 18s ease-in-out infinite;
+}
+.animate-glow {
+  animation: glow-pulse 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

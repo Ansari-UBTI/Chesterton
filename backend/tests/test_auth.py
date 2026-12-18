@@ -1,0 +1,113 @@
+"""Entra token validation + persona cookie, without network (JWKS client is faked)."""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+from app.auth import entra
+from app.auth.persona import read_view_as, sign_view_as
+from app.config import Settings
+from app.errors import ServiceUnavailable, Unauthorized
+
+TENANT = "11111111-2222-3333-4444-555555555555"
+API_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+
+_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+class _FakeSigningKey:
+    key = _KEY.public_key()
+
+
+class _FakeJwks:
+    def get_signing_key_from_jwt(self, _token: str) -> _FakeSigningKey:
+        return _FakeSigningKey()
+
+
+@pytest.fixture
+def settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
+    monkeypatch.setattr(entra, "_jwks_client", lambda _tenant: _FakeJwks())
+    return Settings(
+        _env_file=None,
+        entra_tenant_id=TENANT,
+        entra_api_client_id=API_ID,
+        session_secret="test-secret",
+    )
+
+
+def _token(**overrides: Any) -> str:
+    now = int(time.time())
+    claims: dict[str, Any] = {
+        "iss": f"https://login.microsoftonline.com/{TENANT}/v2.0",
+        "aud": API_ID,
+        "tid": TENANT,
+        "iat": now,
+        "nbf": now,
+        "exp": now + 3600,
+        "scp": "access_as_user",
+        "preferred_username": "Priya.Raman@ShieldGeneral.demo",
+        "name": "Priya Raman",
+        "oid": "oid-1",
+    }
+    claims.update(overrides)
+    return jwt.encode({k: v for k, v in claims.items() if v is not None}, _KEY, algorithm="RS256")
+
+
+async def test_accepts_a_valid_v2_access_token_and_lowercases_the_email(settings: Settings) -> None:
+    identity = await entra.validate_entra_token(_token(), settings)
+    assert identity.email == "priya.raman@shieldgeneral.demo"
+    assert identity.name == "Priya Raman"
+
+
+async def test_accepts_a_v1_token_with_api_uri_audience(settings: Settings) -> None:
+    token = _token(iss=f"https://sts.windows.net/{TENANT}/", aud=f"api://{API_ID}", upn="a@b.c")
+    identity = await entra.validate_entra_token(token, settings)
+    assert identity.email == "priya.raman@shieldgeneral.demo"
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"aud": "some-other-api"}, "Invalid access token"),
+        ({"iss": "https://login.microsoftonline.com/other-tenant/v2.0"}, "Invalid access token"),
+        ({"exp": int(time.time()) - 3600}, "expired"),
+        ({"scp": "User.Read"}, "access_as_user"),
+        ({"preferred_username": None}, "no email"),
+    ],
+)
+async def test_rejects_tokens_that_fail_a_check(settings: Settings, overrides: dict[str, Any], message: str) -> None:
+    with pytest.raises(Unauthorized, match=message):
+        await entra.validate_entra_token(_token(**overrides), settings)
+
+
+async def test_rejects_a_token_signed_with_another_key(settings: Settings) -> None:
+    other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    forged = jwt.encode(jwt.decode(_token(), options={"verify_signature": False}), other, algorithm="RS256")
+    with pytest.raises(Unauthorized):
+        await entra.validate_entra_token(forged, settings)
+
+
+async def test_reports_unconfigured_sign_in_clearly() -> None:
+    with pytest.raises(ServiceUnavailable):
+        await entra.validate_entra_token(_token(), Settings(_env_file=None))
+
+
+def test_persona_cookie_only_works_for_the_admin_it_was_issued_to(settings: Settings) -> None:
+    cookie = sign_view_as(settings, "U10", "U05")
+    assert read_view_as(settings, cookie, "U10") == "U05"
+    assert read_view_as(settings, cookie, "U11") is None
+    assert read_view_as(settings, cookie + "tampered", "U10") is None
+
+
+def test_persona_cookie_rejects_personas_outside_the_demo_list(settings: Settings) -> None:
+    assert read_view_as(settings, sign_view_as(settings, "U10", "U08"), "U10") is None
+
+
+def test_test_login_is_never_enabled_in_production() -> None:
+    s = Settings(_env_file=None, e2e_test_mode=True, app_env="production")
+    assert s.test_login_enabled is False

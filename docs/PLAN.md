@@ -13,6 +13,8 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - **Dev/E2E login**: when `E2E_TEST_MODE=true` and `APP_ENV != production`, the backend also accepts `Bearer test:<email>`.
   The frontend shows a dev sign-in on `/login` only when `VITE_E2E_TEST_MODE=true`. Off by default; refused in production.
 - **TypeScript 6.0.x** (not 7.x): typescript-eslint supports `<6.1`.
+- **Local DB**: `npm run db:local` runs PGlite (Postgres in WASM) + pgvector on :5433, seeded from `db/chesterton_neon.sql`. Dev only.
+- **Entra setup**: two app registrations (or one with an exposed API): SPA redirect URI `<origin>/login`; API exposes `access_as_user`.
 - Errors are RFC 7807 JSON (`type`, `title`, `detail`, `status`).
 
 ## Phases
@@ -31,8 +33,9 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - [x] App shell: collapsible sidebar, glass top bar with simulated date pill, persona banner, user menu, theme toggle
 - [x] `/login` page (sunset horizon hero, fence silhouette, Microsoft button)
 - [x] Root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`, `gen:api`, `embed`)
-- [x] Verify: `npm run build`, `npm run lint`, `npm run typecheck`, backend starts, `/api/me` with a dev token against a local Postgres
-- [ ] Verify `/api/me` with a real Entra token (needs real `.env` values)
+- [x] Verify: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, backend starts, `/api/me` + persona switch with dev sign-in against the local DB (PGlite)
+- [ ] Verify `/api/me` with a real Entra token (needs real Entra app registrations + `backend/.env` / `frontend/.env.local`)
+- [ ] Verify against Neon (needs real `DATABASE_URL`)
 
 ### Phase 2: Domain + tests
 - [ ] `backend/app/domain/`: lifecycle (display status, sweep, decide, revive, reassign), pricing (model premium, rules, flags, price_without), double_charge, scorecard, savings

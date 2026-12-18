@@ -1,0 +1,85 @@
+"""Chesterton API (FastAPI)."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+
+from app.api import me
+from app.api.schemas import HealthOut
+from app.config import get_settings
+from app.errors import ProblemError, install_error_handlers
+from app.obs.request_log import RequestTimingMiddleware
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    try:
+        from app.db.session import get_engine
+
+        await get_engine().dispose()
+    except ProblemError:
+        pass
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="Chesterton API",
+        version="0.1.0",
+        description="Every rule is a fence. Find out why it's there, or let it go. (Demo data only.)",
+        openapi_url="/api/openapi.json",
+        docs_url=None if settings.is_production else "/api/docs",
+        redoc_url=None,
+        lifespan=lifespan,
+    )
+    install_error_handlers(app)
+
+    app.add_middleware(RequestTimingMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+    )
+
+    @app.get("/api/health", response_model=HealthOut, tags=["health"])
+    async def health() -> HealthOut:
+        db: str = "unconfigured"
+        try:
+            from app.db.session import get_engine
+
+            async with get_engine().connect() as conn:
+                await conn.execute(text("SELECT 1"))
+            db = "ok"
+        except ProblemError:
+            db = "unconfigured"
+        except Exception:
+            db = "error"
+        if settings.entra_configured:
+            auth = "entra+test" if settings.test_login_enabled else "entra"
+        else:
+            auth = "test" if settings.test_login_enabled else "unconfigured"
+        return HealthOut.model_validate(
+            {
+                "status": "ok",
+                "database": db,
+                "ai": "configured" if settings.ai_configured else "unconfigured",
+                "auth": auth,
+            }
+        )
+
+    app.include_router(me.router)
+    return app
+
+
+app = create_app()
