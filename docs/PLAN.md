@@ -13,7 +13,7 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - **Dev/E2E login**: when `E2E_TEST_MODE=true` and `APP_ENV != production`, the backend also accepts `Bearer test:<email>`.
   The frontend shows a dev sign-in on `/login` only when `VITE_E2E_TEST_MODE=true`. Off by default; refused in production.
 - **TypeScript 6.0.x** (not 7.x): typescript-eslint supports `<6.1`.
-- **Local DB**: `npm run db:local` runs PGlite (Postgres in WASM) + pgvector on :5433, seeded from `db/chesterton_neon.sql`. Dev only.
+- **Layout**: `frontend/` and `backend/` are self-contained (install and run inside each folder). No root `package.json`; the database is Neon only (no local DB).
 - **Entra setup**: two app registrations (or one with an exposed API): SPA redirect URI `<origin>/login`; API exposes `access_as_user`.
 - Errors are RFC 7807 JSON (`type`, `title`, `detail`, `status`).
 
@@ -32,8 +32,8 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - [x] MSAL React (redirect flow) + bearer token on every request
 - [x] App shell: collapsible sidebar, glass top bar with simulated date pill, persona banner, user menu, theme toggle
 - [x] `/login` page (sunset horizon hero, fence silhouette, Microsoft button)
-- [x] Root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`, `gen:api`, `embed`)
-- [x] Verify: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, backend starts, `/api/me` + persona switch with dev sign-in against the local DB (PGlite)
+- [x] Self-contained `frontend/` (npm scripts incl. `gen:api`) and `backend/` (uv), README with run steps
+- [x] Verify: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, backend starts, `/api/me` + persona switch with dev sign-in (checked against a temporary local Postgres, since removed)
 - [ ] Verify `/api/me` with a real Entra token (needs real Entra app registrations + `backend/.env` / `frontend/.env.local`)
 - [ ] Verify against Neon (needs real `DATABASE_URL`)
 

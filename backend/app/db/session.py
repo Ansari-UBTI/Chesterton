@@ -48,7 +48,9 @@ def normalize_database_url(url: str) -> tuple[str, dict[str, Any]]:
 def get_engine() -> AsyncEngine:
     settings = get_settings()
     if not settings.database_url or "<" in settings.database_url or "USER:PASSWORD" in settings.database_url:
-        raise ServiceUnavailable("Database is not configured. Set DATABASE_URL in backend/.env.")
+        raise ServiceUnavailable(
+            "Database is not configured. Set DATABASE_URL (your Neon pooled connection string) in backend/.env."
+        )
     url, connect_args = normalize_database_url(settings.database_url)
     return create_async_engine(
         url,
