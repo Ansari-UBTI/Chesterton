@@ -26,7 +26,7 @@ from app.auth.persona import COOKIE_NAME, read_view_as
 from app.config import Settings, get_settings
 from app.db.models import AuthIdentity, User
 from app.db.session import get_session
-from app.errors import Forbidden, Unauthorized
+from app.errors import Forbidden, ServiceUnavailable, Unauthorized
 
 ADMIN_USER_ID = "U10"
 CHIEF_ACTUARY_PERSONA = "chief_actuary"
@@ -85,6 +85,12 @@ async def resolve_real_user(session: AsyncSession, identity: Identity, settings:
 
     # First sign-in for this email.
     if identity.email in settings.admin_email_set:
+        if await session.get(User, ADMIN_USER_ID) is None:
+            raise ServiceUnavailable(
+                "The database has no Chesterton seed data (user U10 is missing). "
+                "Run `uv run python -m app.scripts.seed` in backend/ or db/chesterton_neon.sql in Neon.",
+                title="Database not seeded",
+            )
         user_id = ADMIN_USER_ID
     else:
         existing = await session.scalar(select(User).where(func.lower(User.email) == identity.email))

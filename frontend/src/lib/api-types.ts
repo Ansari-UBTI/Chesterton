@@ -147,7 +147,7 @@ export interface components {
              * Database
              * @enum {string}
              */
-            database: "ok" | "unconfigured" | "error";
+            database: "ok" | "unseeded" | "unconfigured" | "error";
             /**
              * Ai
              * @enum {string}

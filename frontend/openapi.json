@@ -252,6 +252,7 @@
             "type": "string",
             "enum": [
               "ok",
+              "unseeded",
               "unconfigured",
               "error"
             ],

@@ -59,8 +59,10 @@ def create_app() -> FastAPI:
             from app.db.session import get_engine
 
             async with get_engine().connect() as conn:
-                await conn.execute(text("SELECT 1"))
-            db = "ok"
+                seeded = await conn.scalar(
+                    text("SELECT to_regclass('public.app_settings') IS NOT NULL AND EXISTS (SELECT 1 FROM users)")
+                )
+            db = "ok" if seeded else "unseeded"
         except ProblemError:
             db = "unconfigured"
         except Exception:

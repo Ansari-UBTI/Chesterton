@@ -72,6 +72,6 @@ class AuthConfigOut(BaseModel):
 
 class HealthOut(BaseModel):
     status: Literal["ok"]
-    database: Literal["ok", "unconfigured", "error"]
+    database: Literal["ok", "unseeded", "unconfigured", "error"]
     ai: Literal["configured", "unconfigured"]
     auth: Literal["entra", "entra+test", "test", "unconfigured"]

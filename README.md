@@ -15,7 +15,18 @@ unless its owner justifies it in time. **All data is fictional demo data.**
 ## Prerequisites
 - Node.js 20+ and npm
 - Python 3.12 and [uv](https://docs.astral.sh/uv/)
-- A Neon database seeded by running `db/chesterton_neon.sql` in the Neon SQL Editor
+- A Neon database (pooled connection string)
+
+## Seed the database (once)
+Load `db/chesterton_neon.sql` (schema + demo data) into Neon, either:
+- in the Neon **SQL Editor** (paste the whole file, Run; the "does not exist, skipping" notices are harmless), or
+- from the backend, if the editor stops part-way:
+  ```powershell
+  cd backend
+  uv run python -m app.scripts.seed          # refuses if data already exists; --force drops and re-seeds
+  ```
+Expected: users 10, buildings 11, tenants 52, rules 13, quotes 145, policies 59, claims 80, cost_reports 150, documents 15.
+`/api/health` reports `"database":"unseeded"` until this is done.
 
 ## Run locally
 Each folder is self-contained. Use two terminals.
