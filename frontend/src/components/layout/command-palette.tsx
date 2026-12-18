@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from 'lucide-react'
+import { MoonIcon, ShieldIcon, SunIcon } from 'lucide-react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useTheme } from '@/components/theme-provider'
@@ -10,14 +10,16 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command'
+import { useRules } from '@/lib/hooks'
 import { useMe } from '@/lib/me'
 import { adminNav, mainNav, visible } from './nav'
 
-/** ⌘K / Ctrl+K: pages now; rules and tenants join in Phase 3. */
+/** ⌘K / Ctrl+K: pages, rules and tenants. */
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate()
   const { data: me } = useMe()
   const { resolved, setTheme } = useTheme()
+  const { data: rules } = useRules()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,6 +51,17 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             </CommandItem>
           ))}
         </CommandGroup>
+        {rules && rules.length > 0 && (
+          <CommandGroup heading="Rules">
+            {rules.map((r) => (
+              <CommandItem key={r.id} value={`${r.id} ${r.title} ${r.owner.name}`} onSelect={() => go(`/rules/${r.id}`)}>
+                <ShieldIcon />
+                <span className="font-mono text-xs text-muted">{r.id}</span>
+                <span className="truncate">{r.title}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
         <CommandGroup heading="Preferences">
           <CommandItem
             value="toggle theme dark light"

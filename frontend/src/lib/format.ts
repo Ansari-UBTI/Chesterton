@@ -69,6 +69,16 @@ export function countdownLabel(today: string, expiry: string): string {
   return `Overdue by ${over} day${over === 1 ? '' : 's'}`
 }
 
+/** Add calendar months to an ISO date, clamping to month end (same as the backend's add_months). */
+export function addMonthsISO(iso: string, months: number): string {
+  const { y, m, d } = parseISODate(iso)
+  const index = m - 1 + months
+  const year = y + Math.floor(index / 12)
+  const month = (((index % 12) + 12) % 12) + 1
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`
+}
+
 export function initials(name: string): string {
   return name
     .split(/\s+/)

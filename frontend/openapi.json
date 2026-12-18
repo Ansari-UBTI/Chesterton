@@ -130,10 +130,845 @@
           }
         }
       }
+    },
+    "/api/rules": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Rules register",
+        "operationId": "list_rules_api_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuleSummaryOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Rules Api Rules Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "People (for owner pickers and names)",
+        "operationId": "list_people_api_people_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonOut"
+                  },
+                  "type": "array",
+                  "title": "Response List People Api People Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Rule detail with scorecard",
+        "operationId": "get_rule_api_rules__rule_id__get",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}/history": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Rule timeline",
+        "operationId": "rule_history_api_rules__rule_id__history_get",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryEventOut"
+                  },
+                  "title": "Response Rule History Api Rules  Rule Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}/cost-reports": {
+      "get": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Cost reports for a rule",
+        "operationId": "rule_cost_reports_api_rules__rule_id__cost_reports_get",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RuleCostReportOut"
+                  },
+                  "title": "Response Rule Cost Reports Api Rules  Rule Id  Cost Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}/decision": {
+      "post": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Owner decision: justify, renew, lighten, let lapse",
+        "operationId": "post_decision_api_rules__rule_id__decision_post",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}/revive": {
+      "post": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Restore a lapsed rule with a reason",
+        "operationId": "post_revive_api_rules__rule_id__revive_post",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}/revival-request": {
+      "post": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Ask the owner to restore a lapsed rule",
+        "operationId": "post_revival_request_api_rules__rule_id__revival_request_post",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevivalRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{rule_id}/reassign": {
+      "post": {
+        "tags": [
+          "rules"
+        ],
+        "summary": "Chief Actuary/admin: hand a rule to a new owner",
+        "operationId": "post_reassign_api_rules__rule_id__reassign_post",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cost-reports/options": {
+      "get": {
+        "tags": [
+          "cost reports"
+        ],
+        "summary": "Rules and my recent quotes for the form",
+        "operationId": "report_options_api_cost_reports_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOptionsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cost-reports": {
+      "post": {
+        "tags": [
+          "cost reports"
+        ],
+        "summary": "Report what a rule cost you",
+        "operationId": "create_cost_report_api_cost_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cost-reports/mine": {
+      "get": {
+        "tags": [
+          "cost reports"
+        ],
+        "summary": "My cost reports",
+        "operationId": "my_cost_reports_api_cost_reports_mine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CostReportOut"
+                  },
+                  "type": "array",
+                  "title": "Response My Cost Reports Api Cost Reports Mine Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Dashboard KPIs and charts",
+        "operationId": "dashboard_api_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "My notifications (bell)",
+        "operationId": "list_notifications_api_notifications_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{notification_id}/read": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Mark one as read",
+        "operationId": "mark_read_api_notifications__notification_id__read_post",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Mark all as read",
+        "operationId": "mark_all_read_api_notifications_read_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{notification_id}/email": {
+      "get": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Simulated email preview (never sent)",
+        "operationId": "email_preview_api_notifications__notification_id__email_get",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox": {
+      "get": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Rules that need me, orphans, escalations, notifications",
+        "operationId": "inbox_api_inbox_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/time-machine": {
+      "post": {
+        "tags": [
+          "time machine"
+        ],
+        "summary": "Advance the simulated date and run the sweep",
+        "operationId": "time_machine_api_admin_time_machine_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeMachineIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeMachineOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reset-demo": {
+      "post": {
+        "tags": [
+          "time machine"
+        ],
+        "summary": "Restore the seeded demo (chesterton_reset_demo)",
+        "operationId": "post_reset_api_admin_reset_demo_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/lapse-sweep": {
+      "post": {
+        "tags": [
+          "time machine"
+        ],
+        "summary": "Daily sweep (Bearer CRON_SECRET)",
+        "operationId": "cron_sweep_api_cron_lapse_sweep_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SweepOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Accumulation": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "limit": {
+            "type": "number",
+            "title": "Limit"
+          },
+          "used": {
+            "type": "number",
+            "title": "Used"
+          },
+          "percent": {
+            "type": "number",
+            "title": "Percent"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "limit",
+          "used",
+          "percent",
+          "status"
+        ],
+        "title": "Accumulation"
+      },
+      "AttentionItem": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity"
+          },
+          "display_status": {
+            "type": "string",
+            "title": "Display Status"
+          },
+          "days_left": {
+            "type": "integer",
+            "title": "Days Left"
+          },
+          "accountable_name": {
+            "type": "string",
+            "title": "Accountable Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "title",
+          "reason",
+          "severity",
+          "display_status",
+          "days_left",
+          "accountable_name"
+        ],
+        "title": "AttentionItem"
+      },
       "AuthConfigOut": {
         "properties": {
           "microsoft_enabled": {
@@ -228,6 +1063,478 @@
         "title": "Capabilities",
         "description": "What the effective user may do. UI hint only: the server re-checks on every request."
       },
+      "ChangeItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event"
+          },
+          "event_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Event Date"
+          },
+          "actor_name": {
+            "type": "string",
+            "title": "Actor Name"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "event",
+          "event_date",
+          "actor_name",
+          "details"
+        ],
+        "title": "ChangeItem"
+      },
+      "CostReportIn": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "title": "Rule Id"
+          },
+          "hours_lost": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Hours Lost"
+          },
+          "deal_value_lost": {
+            "type": "number",
+            "maximum": 100000000000.0,
+            "minimum": 0.0,
+            "title": "Deal Value Lost",
+            "default": 0
+          },
+          "quote_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "ai_parsed"
+            ],
+            "title": "Source",
+            "default": "form"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "hours_lost"
+        ],
+        "title": "CostReportIn"
+      },
+      "CostReportOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "rule_title": {
+            "type": "string",
+            "title": "Rule Title"
+          },
+          "report_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Report Date"
+          },
+          "hours_lost": {
+            "type": "number",
+            "title": "Hours Lost"
+          },
+          "deal_value_lost": {
+            "type": "number",
+            "title": "Deal Value Lost"
+          },
+          "quote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "ai_parsed"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "rule_title",
+          "report_date",
+          "hours_lost",
+          "deal_value_lost",
+          "quote_id",
+          "note",
+          "source"
+        ],
+        "title": "CostReportOut"
+      },
+      "DashboardOut": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "expiring_window_days": {
+            "type": "integer",
+            "title": "Expiring Window Days"
+          },
+          "review_window_days": {
+            "type": "integer",
+            "title": "Review Window Days"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/KpisOut"
+          },
+          "expiry_timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineItem"
+            },
+            "type": "array",
+            "title": "Expiry Timeline"
+          },
+          "hours_by_rule": {
+            "items": {
+              "$ref": "#/components/schemas/HoursByRule"
+            },
+            "type": "array",
+            "title": "Hours By Rule"
+          },
+          "lapsed_over_time": {
+            "items": {
+              "$ref": "#/components/schemas/MonthPoint"
+            },
+            "type": "array",
+            "title": "Lapsed Over Time"
+          },
+          "accumulation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accumulation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needs_attention": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionItem"
+            },
+            "type": "array",
+            "title": "Needs Attention"
+          },
+          "recent_changes": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeItem"
+            },
+            "type": "array",
+            "title": "Recent Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "expiring_window_days",
+          "review_window_days",
+          "kpis",
+          "expiry_timeline",
+          "hours_by_rule",
+          "lapsed_over_time",
+          "accumulation",
+          "needs_attention",
+          "recent_changes"
+        ],
+        "title": "DashboardOut"
+      },
+      "DecisionIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "justify",
+              "renew",
+              "lighten",
+              "let_lapse"
+            ],
+            "title": "Kind"
+          },
+          "justification": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Justification",
+            "default": ""
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 24.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "lighter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LighterIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strong",
+                  "weak",
+                  "missing_evidence"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Grade",
+            "description": "Advisory AI grade shown to the owner (never blocks)."
+          },
+          "ai_feedback": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Feedback"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "DecisionIn"
+      },
+      "DoubleChargeOut": {
+        "properties": {
+          "factor": {
+            "type": "string",
+            "title": "Factor"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DoubleChargeRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "worst_case": {
+            "type": "string",
+            "title": "Worst Case"
+          }
+        },
+        "type": "object",
+        "required": [
+          "factor",
+          "rows",
+          "worst_case"
+        ],
+        "title": "DoubleChargeOut"
+      },
+      "DoubleChargeRowOut": {
+        "properties": {
+          "building_id": {
+            "type": "string",
+            "title": "Building Id"
+          },
+          "building_name": {
+            "type": "string",
+            "title": "Building Name"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "model_relativity": {
+            "type": "number",
+            "title": "Model Relativity"
+          },
+          "rule_factor": {
+            "type": "number",
+            "title": "Rule Factor"
+          },
+          "combined_load": {
+            "type": "number",
+            "title": "Combined Load"
+          },
+          "tenants_affected": {
+            "type": "integer",
+            "title": "Tenants Affected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "building_id",
+          "building_name",
+          "level",
+          "model_relativity",
+          "rule_factor",
+          "combined_load",
+          "tenants_affected"
+        ],
+        "title": "DoubleChargeRowOut"
+      },
+      "EmailPreviewOut": {
+        "properties": {
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "to_email": {
+            "type": "string",
+            "title": "To Email"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "preheader": {
+            "type": "string",
+            "title": "Preheader"
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "body": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Body"
+          },
+          "cta_label": {
+            "type": "string",
+            "title": "Cta Label"
+          },
+          "cta_path": {
+            "type": "string",
+            "title": "Cta Path"
+          },
+          "footer": {
+            "type": "string",
+            "title": "Footer"
+          },
+          "sent_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Sent On"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_name",
+          "to_email",
+          "subject",
+          "preheader",
+          "heading",
+          "body",
+          "cta_label",
+          "cta_path",
+          "footer",
+          "sent_on"
+        ],
+        "title": "EmailPreviewOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -286,6 +1593,248 @@
         ],
         "title": "HealthOut"
       },
+      "HistoryEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = system"
+          },
+          "event_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Event Date"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event",
+          "actor",
+          "event_date",
+          "details"
+        ],
+        "title": "HistoryEventOut"
+      },
+      "HoursByRule": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "hours_lost": {
+            "type": "number",
+            "title": "Hours Lost"
+          },
+          "deal_value_lost": {
+            "type": "number",
+            "title": "Deal Value Lost"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "title",
+          "hours_lost",
+          "deal_value_lost",
+          "status"
+        ],
+        "title": "HoursByRule"
+      },
+      "InboxOut": {
+        "properties": {
+          "my_rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleSummaryOut"
+            },
+            "type": "array",
+            "title": "My Rules"
+          },
+          "pending_reviews": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Reviews"
+          },
+          "orphans": {
+            "items": {
+              "$ref": "#/components/schemas/RuleSummaryOut"
+            },
+            "type": "array",
+            "title": "Orphans"
+          },
+          "escalations": {
+            "items": {
+              "$ref": "#/components/schemas/RuleSummaryOut"
+            },
+            "type": "array",
+            "title": "Escalations"
+          },
+          "can_manage_orphans": {
+            "type": "boolean",
+            "title": "Can Manage Orphans"
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationListOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "my_rules",
+          "pending_reviews",
+          "orphans",
+          "escalations",
+          "can_manage_orphans",
+          "notifications"
+        ],
+        "title": "InboxOut"
+      },
+      "KpisOut": {
+        "properties": {
+          "active": {
+            "type": "integer",
+            "title": "Active"
+          },
+          "expiring": {
+            "type": "integer",
+            "title": "Expiring"
+          },
+          "orphaned": {
+            "type": "integer",
+            "title": "Orphaned"
+          },
+          "lapsed": {
+            "type": "integer",
+            "title": "Lapsed"
+          },
+          "escalated": {
+            "type": "integer",
+            "title": "Escalated"
+          },
+          "hours_saved": {
+            "type": "number",
+            "title": "Hours Saved"
+          },
+          "overcharge_removed": {
+            "type": "number",
+            "title": "Overcharge Removed"
+          },
+          "deals_lost": {
+            "type": "integer",
+            "title": "Deals Lost"
+          },
+          "deals_lost_premium": {
+            "type": "number",
+            "title": "Deals Lost Premium"
+          },
+          "renewed_with_weak_reason": {
+            "type": "integer",
+            "title": "Renewed With Weak Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "expiring",
+          "orphaned",
+          "lapsed",
+          "escalated",
+          "hours_saved",
+          "overcharge_removed",
+          "deals_lost",
+          "deals_lost_premium",
+          "renewed_with_weak_reason"
+        ],
+        "title": "KpisOut"
+      },
+      "LighterIn": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "effect_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect Value"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          }
+        },
+        "type": "object",
+        "title": "LighterIn"
+      },
       "MeOut": {
         "properties": {
           "user": {
@@ -325,6 +1874,235 @@
         ],
         "title": "MeOut"
       },
+      "MonthPoint": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "lapsed": {
+            "type": "integer",
+            "title": "Lapsed"
+          },
+          "hours_saved": {
+            "type": "number",
+            "title": "Hours Saved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "lapsed",
+          "hours_saved"
+        ],
+        "title": "MonthPoint"
+      },
+      "NotificationListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "unread"
+        ],
+        "title": "NotificationListOut"
+      },
+      "NotificationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Id"
+          },
+          "rule_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Title"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "created_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Created On"
+          },
+          "is_read": {
+            "type": "boolean",
+            "title": "Is Read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "rule_title",
+          "kind",
+          "message",
+          "created_on",
+          "is_read"
+        ],
+        "title": "NotificationOut"
+      },
+      "PermissionsOut": {
+        "properties": {
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          },
+          "can_reassign": {
+            "type": "boolean",
+            "title": "Can Reassign"
+          },
+          "can_revive": {
+            "type": "boolean",
+            "title": "Can Revive"
+          },
+          "can_request_revival": {
+            "type": "boolean",
+            "title": "Can Request Revival"
+          },
+          "can_report_cost": {
+            "type": "boolean",
+            "title": "Can Report Cost"
+          },
+          "max_months": {
+            "type": "integer",
+            "title": "Max Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "can_decide",
+          "can_reassign",
+          "can_revive",
+          "can_request_revival",
+          "can_report_cost",
+          "max_months"
+        ],
+        "title": "PermissionsOut"
+      },
+      "PersonOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "left"
+            ],
+            "title": "Status"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "owner",
+              "admin"
+            ],
+            "title": "Role"
+          },
+          "persona": {
+            "type": "string",
+            "title": "Persona"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "title",
+          "status",
+          "role",
+          "persona"
+        ],
+        "title": "PersonOut"
+      },
+      "PersonRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "left"
+            ],
+            "title": "Status"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "owner",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "title",
+          "status",
+          "role"
+        ],
+        "title": "PersonRef"
+      },
       "PersonaOption": {
         "properties": {
           "id": {
@@ -357,6 +2135,1191 @@
           "role"
         ],
         "title": "PersonaOption"
+      },
+      "QuoteOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "tenant_name": {
+            "type": "string",
+            "title": "Tenant Name"
+          },
+          "quote_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Quote Date"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "won",
+              "lost",
+              "pending"
+            ],
+            "title": "Outcome"
+          },
+          "final_premium": {
+            "type": "number",
+            "title": "Final Premium"
+          },
+          "competitor_premium": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competitor Premium"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tenant_id",
+          "tenant_name",
+          "quote_date",
+          "outcome",
+          "final_premium",
+          "competitor_premium"
+        ],
+        "title": "QuoteOption"
+      },
+      "ReassignIn": {
+        "properties": {
+          "owner_id": {
+            "type": "string",
+            "title": "Owner Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner_id"
+        ],
+        "title": "ReassignIn"
+      },
+      "ReportOptionsOut": {
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOption"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteOption"
+            },
+            "type": "array",
+            "title": "Quotes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules",
+          "quotes"
+        ],
+        "title": "ReportOptionsOut"
+      },
+      "ResetOut": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "notifications_sent": {
+            "type": "integer",
+            "title": "Notifications Sent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "notifications_sent"
+        ],
+        "title": "ResetOut"
+      },
+      "ReviewOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "reviewer": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "submitted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Submitted On"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "ai_grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strong",
+                  "weak",
+                  "missing_evidence"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Grade"
+          },
+          "ai_feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Feedback"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "renew",
+              "lighten",
+              "let_lapse"
+            ],
+            "title": "Decision"
+          },
+          "new_expiry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Expiry"
+          },
+          "lighter_proposal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lighter Proposal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reviewer",
+          "submitted_on",
+          "justification",
+          "ai_grade",
+          "ai_feedback",
+          "decision",
+          "new_expiry",
+          "lighter_proposal"
+        ],
+        "title": "ReviewOut"
+      },
+      "RevivalRequestIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "RevivalRequestIn"
+      },
+      "ReviveIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "months": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "months"
+        ],
+        "title": "ReviveIn"
+      },
+      "RuleCostReportOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "report_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Report Date"
+          },
+          "hours_lost": {
+            "type": "number",
+            "title": "Hours Lost"
+          },
+          "deal_value_lost": {
+            "type": "number",
+            "title": "Deal Value Lost"
+          },
+          "quote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "ai_parsed"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reporter",
+          "report_date",
+          "hours_lost",
+          "deal_value_lost",
+          "quote_id",
+          "note",
+          "source"
+        ],
+        "title": "RuleCostReportOut"
+      },
+      "RuleDetailOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "rule_type": {
+            "type": "string",
+            "title": "Rule Type"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "standard",
+              "light"
+            ],
+            "title": "Tier"
+          },
+          "effect_type": {
+            "type": "string",
+            "title": "Effect Type"
+          },
+          "effect_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect Value"
+          },
+          "effect_label": {
+            "type": "string",
+            "title": "Effect Label"
+          },
+          "scope": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Scope"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "lapsed",
+              "escalated",
+              "retired"
+            ],
+            "title": "Status"
+          },
+          "display_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expiring",
+              "overdue",
+              "lapsed",
+              "renewed",
+              "escalated",
+              "orphaned",
+              "restored",
+              "retired"
+            ],
+            "title": "Display Status"
+          },
+          "days_left": {
+            "type": "integer",
+            "title": "Days Left"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "lapsed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lapsed On"
+          },
+          "last_renewed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Renewed On"
+          },
+          "created_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Created On"
+          },
+          "review_period_months": {
+            "type": "integer",
+            "title": "Review Period Months"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "accountable": {
+            "$ref": "#/components/schemas/PersonRef",
+            "description": "Owner, or the Chief Actuary when the owner has left."
+          },
+          "is_orphan": {
+            "type": "boolean",
+            "title": "Is Orphan"
+          },
+          "is_enforced": {
+            "type": "boolean",
+            "title": "Is Enforced"
+          },
+          "is_expiring": {
+            "type": "boolean",
+            "title": "Is Expiring",
+            "description": "Active and 14 days or less from expiry."
+          },
+          "double_charge": {
+            "type": "boolean",
+            "title": "Double Charge"
+          },
+          "overlaps_glm_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overlaps Glm Factor"
+          },
+          "hours_lost_12m": {
+            "type": "number",
+            "title": "Hours Lost 12M"
+          },
+          "lost_quotes_12m": {
+            "type": "integer",
+            "title": "Lost Quotes 12M"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "strong_case_to_keep",
+              "review",
+              "weak_case_to_keep"
+            ],
+            "title": "Verdict"
+          },
+          "source_document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Document Id"
+          },
+          "original_reason": {
+            "type": "string",
+            "title": "Original Reason"
+          },
+          "scorecard": {
+            "$ref": "#/components/schemas/ScorecardOut"
+          },
+          "double_charge_detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoubleChargeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceDocOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/PermissionsOut"
+          },
+          "savings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleSavingsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_candidates": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "type": "array",
+            "title": "Owner Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "rule_type",
+          "tier",
+          "effect_type",
+          "effect_value",
+          "effect_label",
+          "scope",
+          "status",
+          "display_status",
+          "days_left",
+          "expiry_date",
+          "lapsed_on",
+          "last_renewed_on",
+          "created_on",
+          "review_period_months",
+          "owner",
+          "accountable",
+          "is_orphan",
+          "is_enforced",
+          "is_expiring",
+          "double_charge",
+          "overlaps_glm_factor",
+          "hours_lost_12m",
+          "lost_quotes_12m",
+          "verdict",
+          "source_document_id",
+          "original_reason",
+          "scorecard",
+          "double_charge_detail",
+          "source",
+          "latest_review",
+          "permissions",
+          "savings",
+          "owner_candidates"
+        ],
+        "title": "RuleDetailOut"
+      },
+      "RuleOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "RuleOption"
+      },
+      "RuleSavingsOut": {
+        "properties": {
+          "hours_saved": {
+            "type": "number",
+            "title": "Hours Saved"
+          },
+          "overcharge_removed": {
+            "type": "number",
+            "title": "Overcharge Removed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hours_saved",
+          "overcharge_removed"
+        ],
+        "title": "RuleSavingsOut"
+      },
+      "RuleSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "rule_type": {
+            "type": "string",
+            "title": "Rule Type"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "standard",
+              "light"
+            ],
+            "title": "Tier"
+          },
+          "effect_type": {
+            "type": "string",
+            "title": "Effect Type"
+          },
+          "effect_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect Value"
+          },
+          "effect_label": {
+            "type": "string",
+            "title": "Effect Label"
+          },
+          "scope": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Scope"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "lapsed",
+              "escalated",
+              "retired"
+            ],
+            "title": "Status"
+          },
+          "display_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expiring",
+              "overdue",
+              "lapsed",
+              "renewed",
+              "escalated",
+              "orphaned",
+              "restored",
+              "retired"
+            ],
+            "title": "Display Status"
+          },
+          "days_left": {
+            "type": "integer",
+            "title": "Days Left"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "lapsed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lapsed On"
+          },
+          "last_renewed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Renewed On"
+          },
+          "created_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Created On"
+          },
+          "review_period_months": {
+            "type": "integer",
+            "title": "Review Period Months"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "accountable": {
+            "$ref": "#/components/schemas/PersonRef",
+            "description": "Owner, or the Chief Actuary when the owner has left."
+          },
+          "is_orphan": {
+            "type": "boolean",
+            "title": "Is Orphan"
+          },
+          "is_enforced": {
+            "type": "boolean",
+            "title": "Is Enforced"
+          },
+          "is_expiring": {
+            "type": "boolean",
+            "title": "Is Expiring",
+            "description": "Active and 14 days or less from expiry."
+          },
+          "double_charge": {
+            "type": "boolean",
+            "title": "Double Charge"
+          },
+          "overlaps_glm_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overlaps Glm Factor"
+          },
+          "hours_lost_12m": {
+            "type": "number",
+            "title": "Hours Lost 12M"
+          },
+          "lost_quotes_12m": {
+            "type": "integer",
+            "title": "Lost Quotes 12M"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "strong_case_to_keep",
+              "review",
+              "weak_case_to_keep"
+            ],
+            "title": "Verdict"
+          },
+          "source_document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "rule_type",
+          "tier",
+          "effect_type",
+          "effect_value",
+          "effect_label",
+          "scope",
+          "status",
+          "display_status",
+          "days_left",
+          "expiry_date",
+          "lapsed_on",
+          "last_renewed_on",
+          "created_on",
+          "review_period_months",
+          "owner",
+          "accountable",
+          "is_orphan",
+          "is_enforced",
+          "is_expiring",
+          "double_charge",
+          "overlaps_glm_factor",
+          "hours_lost_12m",
+          "lost_quotes_12m",
+          "verdict",
+          "source_document_id"
+        ],
+        "title": "RuleSummaryOut"
+      },
+      "ScorecardOut": {
+        "properties": {
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "hours_lost": {
+            "type": "number",
+            "title": "Hours Lost"
+          },
+          "deal_value_lost": {
+            "type": "number",
+            "title": "Deal Value Lost"
+          },
+          "premium_added": {
+            "type": "number",
+            "title": "Premium Added"
+          },
+          "lost_quotes_with_rule": {
+            "type": "integer",
+            "title": "Lost Quotes With Rule"
+          },
+          "quotes_affected": {
+            "type": "integer",
+            "title": "Quotes Affected"
+          },
+          "related_claims_since_created": {
+            "type": "integer",
+            "title": "Related Claims Since Created"
+          },
+          "related_claims_amount": {
+            "type": "number",
+            "title": "Related Claims Amount"
+          },
+          "model_already_prices": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Already Prices"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "strong_case_to_keep",
+              "review",
+              "weak_case_to_keep"
+            ],
+            "title": "Verdict"
+          },
+          "verdict_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Verdict Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_start",
+          "hours_lost",
+          "deal_value_lost",
+          "premium_added",
+          "lost_quotes_with_rule",
+          "quotes_affected",
+          "related_claims_since_created",
+          "related_claims_amount",
+          "model_already_prices",
+          "verdict",
+          "verdict_reasons"
+        ],
+        "title": "ScorecardOut"
+      },
+      "SourceDocOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "doc_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Date"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "highlight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highlight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "doc_type",
+          "doc_date",
+          "author_name",
+          "body",
+          "highlight"
+        ],
+        "title": "SourceDocOut"
+      },
+      "StatusChangeOut": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "before": {
+            "type": "string",
+            "title": "Before"
+          },
+          "after": {
+            "type": "string",
+            "enum": [
+              "lapsed",
+              "escalated"
+            ],
+            "title": "After"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "overcharge_removed": {
+            "type": "number",
+            "title": "Overcharge Removed"
+          },
+          "hours_saved": {
+            "type": "number",
+            "title": "Hours Saved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "title",
+          "before",
+          "after",
+          "message",
+          "overcharge_removed",
+          "hours_saved"
+        ],
+        "title": "StatusChangeOut"
+      },
+      "SweepOut": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "changes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "notifications_sent": {
+            "type": "integer",
+            "title": "Notifications Sent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "changes",
+          "notifications_sent"
+        ],
+        "title": "SweepOut"
+      },
+      "TimeMachineIn": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 366.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          }
+        },
+        "type": "object",
+        "title": "TimeMachineIn"
+      },
+      "TimeMachineOut": {
+        "properties": {
+          "from_date": {
+            "type": "string",
+            "format": "date",
+            "title": "From Date"
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date",
+            "title": "To Date"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/StatusChangeOut"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "notifications_sent": {
+            "type": "integer",
+            "title": "Notifications Sent"
+          },
+          "hours_saved_before": {
+            "type": "number",
+            "title": "Hours Saved Before"
+          },
+          "hours_saved_after": {
+            "type": "number",
+            "title": "Hours Saved After"
+          },
+          "overcharge_removed_before": {
+            "type": "number",
+            "title": "Overcharge Removed Before"
+          },
+          "overcharge_removed_after": {
+            "type": "number",
+            "title": "Overcharge Removed After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_date",
+          "to_date",
+          "changes",
+          "notifications_sent",
+          "hours_saved_before",
+          "hours_saved_after",
+          "overcharge_removed_before",
+          "overcharge_removed_after"
+        ],
+        "title": "TimeMachineOut"
+      },
+      "TimelineItem": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "days_left": {
+            "type": "integer",
+            "title": "Days Left"
+          },
+          "display_status": {
+            "type": "string",
+            "title": "Display Status"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "is_orphan": {
+            "type": "boolean",
+            "title": "Is Orphan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "title",
+          "expiry_date",
+          "days_left",
+          "display_status",
+          "tier",
+          "is_orphan"
+        ],
+        "title": "TimelineItem"
       },
       "TodayOut": {
         "properties": {

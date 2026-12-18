@@ -89,10 +89,400 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules register */
+        get: operations["list_rules_api_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People (for owner pickers and names) */
+        get: operations["list_people_api_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rule detail with scorecard */
+        get: operations["get_rule_api_rules__rule_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rule timeline */
+        get: operations["rule_history_api_rules__rule_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}/cost-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cost reports for a rule */
+        get: operations["rule_cost_reports_api_rules__rule_id__cost_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner decision: justify, renew, lighten, let lapse */
+        post: operations["post_decision_api_rules__rule_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}/revive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a lapsed rule with a reason */
+        post: operations["post_revive_api_rules__rule_id__revive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}/revival-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the owner to restore a lapsed rule */
+        post: operations["post_revival_request_api_rules__rule_id__revival_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rules/{rule_id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chief Actuary/admin: hand a rule to a new owner */
+        post: operations["post_reassign_api_rules__rule_id__reassign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cost-reports/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules and my recent quotes for the form */
+        get: operations["report_options_api_cost_reports_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cost-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report what a rule cost you */
+        post: operations["create_cost_report_api_cost_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cost-reports/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My cost reports */
+        get: operations["my_cost_reports_api_cost_reports_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard KPIs and charts */
+        get: operations["dashboard_api_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My notifications (bell) */
+        get: operations["list_notifications_api_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one as read */
+        post: operations["mark_read_api_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all as read */
+        post: operations["mark_all_read_api_notifications_read_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{notification_id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Simulated email preview (never sent) */
+        get: operations["email_preview_api_notifications__notification_id__email_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules that need me, orphans, escalations, notifications */
+        get: operations["inbox_api_inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/time-machine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Advance the simulated date and run the sweep */
+        post: operations["time_machine_api_admin_time_machine_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reset-demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore the seeded demo (chesterton_reset_demo) */
+        post: operations["post_reset_api_admin_reset_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cron/lapse-sweep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Daily sweep (Bearer CRON_SECRET) */
+        post: operations["cron_sweep_api_cron_lapse_sweep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Accumulation */
+        Accumulation: {
+            /** Rule Id */
+            rule_id: string;
+            /** Limit */
+            limit: number;
+            /** Used */
+            used: number;
+            /** Percent */
+            percent: number;
+            /** Status */
+            status: string;
+        };
+        /** AttentionItem */
+        AttentionItem: {
+            /** Rule Id */
+            rule_id: string;
+            /** Title */
+            title: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "high" | "medium" | "low";
+            /** Display Status */
+            display_status: string;
+            /** Days Left */
+            days_left: number;
+            /** Accountable Name */
+            accountable_name: string;
+        };
         /**
          * AuthConfigOut
          * @description Public sign-in settings for the SPA (IDs only, no secrets).
@@ -131,6 +521,177 @@ export interface components {
             /** Admin */
             admin: boolean;
         };
+        /** ChangeItem */
+        ChangeItem: {
+            /** Id */
+            id: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Event */
+            event: string;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /** Actor Name */
+            actor_name: string;
+            /** Details */
+            details: string | null;
+        };
+        /** CostReportIn */
+        CostReportIn: {
+            /** Rule Id */
+            rule_id: string;
+            /** Hours Lost */
+            hours_lost: number;
+            /**
+             * Deal Value Lost
+             * @default 0
+             */
+            deal_value_lost: number;
+            /** Quote Id */
+            quote_id?: string | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Source
+             * @default form
+             * @enum {string}
+             */
+            source: "form" | "ai_parsed";
+        };
+        /** CostReportOut */
+        CostReportOut: {
+            /** Id */
+            id: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Rule Title */
+            rule_title: string;
+            /**
+             * Report Date
+             * Format: date
+             */
+            report_date: string;
+            /** Hours Lost */
+            hours_lost: number;
+            /** Deal Value Lost */
+            deal_value_lost: number;
+            /** Quote Id */
+            quote_id: string | null;
+            /** Note */
+            note: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "form" | "ai_parsed";
+        };
+        /** DashboardOut */
+        DashboardOut: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Expiring Window Days */
+            expiring_window_days: number;
+            /** Review Window Days */
+            review_window_days: number;
+            kpis: components["schemas"]["KpisOut"];
+            /** Expiry Timeline */
+            expiry_timeline: components["schemas"]["TimelineItem"][];
+            /** Hours By Rule */
+            hours_by_rule: components["schemas"]["HoursByRule"][];
+            /** Lapsed Over Time */
+            lapsed_over_time: components["schemas"]["MonthPoint"][];
+            accumulation: components["schemas"]["Accumulation"] | null;
+            /** Needs Attention */
+            needs_attention: components["schemas"]["AttentionItem"][];
+            /** Recent Changes */
+            recent_changes: components["schemas"]["ChangeItem"][];
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "justify" | "renew" | "lighten" | "let_lapse";
+            /**
+             * Justification
+             * @default
+             */
+            justification: string;
+            /** Months */
+            months?: number | null;
+            lighter?: components["schemas"]["LighterIn"] | null;
+            /**
+             * Ai Grade
+             * @description Advisory AI grade shown to the owner (never blocks).
+             */
+            ai_grade?: ("strong" | "weak" | "missing_evidence") | null;
+            /** Ai Feedback */
+            ai_feedback?: string | null;
+        };
+        /** DoubleChargeOut */
+        DoubleChargeOut: {
+            /** Factor */
+            factor: string;
+            /** Rows */
+            rows: components["schemas"]["DoubleChargeRowOut"][];
+            /** Worst Case */
+            worst_case: string;
+        };
+        /** DoubleChargeRowOut */
+        DoubleChargeRowOut: {
+            /** Building Id */
+            building_id: string;
+            /** Building Name */
+            building_name: string;
+            /** Level */
+            level: string;
+            /** Model Relativity */
+            model_relativity: number;
+            /** Rule Factor */
+            rule_factor: number;
+            /** Combined Load */
+            combined_load: number;
+            /** Tenants Affected */
+            tenants_affected: number;
+        };
+        /** EmailPreviewOut */
+        EmailPreviewOut: {
+            /** To Name */
+            to_name: string;
+            /** To Email */
+            to_email: string;
+            /** Subject */
+            subject: string;
+            /** Preheader */
+            preheader: string;
+            /** Heading */
+            heading: string;
+            /** Body */
+            body: string[];
+            /** Cta Label */
+            cta_label: string;
+            /** Cta Path */
+            cta_path: string;
+            /** Footer */
+            footer: string;
+            /**
+             * Sent On
+             * Format: date
+             */
+            sent_on: string;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -159,6 +720,85 @@ export interface components {
              */
             auth: "entra" | "entra+test" | "test" | "unconfigured";
         };
+        /** HistoryEventOut */
+        HistoryEventOut: {
+            /** Id */
+            id: string;
+            /** Event */
+            event: string;
+            /** @description null = system */
+            actor: components["schemas"]["PersonRef"] | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /** Details */
+            details: string | null;
+        };
+        /** HoursByRule */
+        HoursByRule: {
+            /** Rule Id */
+            rule_id: string;
+            /** Title */
+            title: string;
+            /** Hours Lost */
+            hours_lost: number;
+            /** Deal Value Lost */
+            deal_value_lost: number;
+            /** Status */
+            status: string;
+        };
+        /** InboxOut */
+        InboxOut: {
+            /** My Rules */
+            my_rules: components["schemas"]["RuleSummaryOut"][];
+            /** Pending Reviews */
+            pending_reviews: string[];
+            /** Orphans */
+            orphans: components["schemas"]["RuleSummaryOut"][];
+            /** Escalations */
+            escalations: components["schemas"]["RuleSummaryOut"][];
+            /** Can Manage Orphans */
+            can_manage_orphans: boolean;
+            notifications: components["schemas"]["NotificationListOut"];
+        };
+        /** KpisOut */
+        KpisOut: {
+            /** Active */
+            active: number;
+            /** Expiring */
+            expiring: number;
+            /** Orphaned */
+            orphaned: number;
+            /** Lapsed */
+            lapsed: number;
+            /** Escalated */
+            escalated: number;
+            /** Hours Saved */
+            hours_saved: number;
+            /** Overcharge Removed */
+            overcharge_removed: number;
+            /** Deals Lost */
+            deals_lost: number;
+            /** Deals Lost Premium */
+            deals_lost_premium: number;
+            /** Renewed With Weak Reason */
+            renewed_with_weak_reason: number;
+        };
+        /** LighterIn */
+        LighterIn: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Effect Value */
+            effect_value?: number | null;
+            /** Scope */
+            scope?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** MeOut */
         MeOut: {
             user: components["schemas"]["UserOut"];
@@ -174,6 +814,97 @@ export interface components {
              */
             view_as_options: components["schemas"]["PersonaOption"][];
         };
+        /** MonthPoint */
+        MonthPoint: {
+            /** Month */
+            month: string;
+            /** Lapsed */
+            lapsed: number;
+            /** Hours Saved */
+            hours_saved: number;
+        };
+        /** NotificationListOut */
+        NotificationListOut: {
+            /** Items */
+            items: components["schemas"]["NotificationOut"][];
+            /** Unread */
+            unread: number;
+        };
+        /** NotificationOut */
+        NotificationOut: {
+            /** Id */
+            id: string;
+            /** Rule Id */
+            rule_id: string | null;
+            /** Rule Title */
+            rule_title: string | null;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
+            /**
+             * Created On
+             * Format: date
+             */
+            created_on: string;
+            /** Is Read */
+            is_read: boolean;
+        };
+        /** PermissionsOut */
+        PermissionsOut: {
+            /** Can Decide */
+            can_decide: boolean;
+            /** Can Reassign */
+            can_reassign: boolean;
+            /** Can Revive */
+            can_revive: boolean;
+            /** Can Request Revival */
+            can_request_revival: boolean;
+            /** Can Report Cost */
+            can_report_cost: boolean;
+            /** Max Months */
+            max_months: number;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "left";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "staff" | "owner" | "admin";
+            /** Persona */
+            persona: string;
+        };
+        /** PersonRef */
+        PersonRef: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "left";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "staff" | "owner" | "admin";
+        };
         /** PersonaOption */
         PersonaOption: {
             /** Id */
@@ -187,6 +918,431 @@ export interface components {
              * @enum {string}
              */
             role: "staff" | "owner" | "admin";
+        };
+        /** QuoteOption */
+        QuoteOption: {
+            /** Id */
+            id: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Tenant Name */
+            tenant_name: string;
+            /**
+             * Quote Date
+             * Format: date
+             */
+            quote_date: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "won" | "lost" | "pending";
+            /** Final Premium */
+            final_premium: number;
+            /** Competitor Premium */
+            competitor_premium: number | null;
+        };
+        /** ReassignIn */
+        ReassignIn: {
+            /** Owner Id */
+            owner_id: string;
+        };
+        /** ReportOptionsOut */
+        ReportOptionsOut: {
+            /** Rules */
+            rules: components["schemas"]["RuleOption"][];
+            /** Quotes */
+            quotes: components["schemas"]["QuoteOption"][];
+        };
+        /** ResetOut */
+        ResetOut: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Notifications Sent */
+            notifications_sent: number;
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            /** Id */
+            id: string;
+            reviewer: components["schemas"]["PersonRef"];
+            /**
+             * Submitted On
+             * Format: date
+             */
+            submitted_on: string;
+            /** Justification */
+            justification: string;
+            /** Ai Grade */
+            ai_grade: ("strong" | "weak" | "missing_evidence") | null;
+            /** Ai Feedback */
+            ai_feedback: string | null;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "pending" | "renew" | "lighten" | "let_lapse";
+            /** New Expiry */
+            new_expiry: string | null;
+            /** Lighter Proposal */
+            lighter_proposal: string | null;
+        };
+        /** RevivalRequestIn */
+        RevivalRequestIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ReviveIn */
+        ReviveIn: {
+            /** Reason */
+            reason: string;
+            /** Months */
+            months: number;
+        };
+        /** RuleCostReportOut */
+        RuleCostReportOut: {
+            /** Id */
+            id: string;
+            reporter: components["schemas"]["PersonRef"];
+            /**
+             * Report Date
+             * Format: date
+             */
+            report_date: string;
+            /** Hours Lost */
+            hours_lost: number;
+            /** Deal Value Lost */
+            deal_value_lost: number;
+            /** Quote Id */
+            quote_id: string | null;
+            /** Note */
+            note: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "form" | "ai_parsed";
+        };
+        /** RuleDetailOut */
+        RuleDetailOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Rule Type */
+            rule_type: string;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "critical" | "standard" | "light";
+            /** Effect Type */
+            effect_type: string;
+            /** Effect Value */
+            effect_value: number | null;
+            /** Effect Label */
+            effect_label: string;
+            /** Scope */
+            scope: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "lapsed" | "escalated" | "retired";
+            /**
+             * Display Status
+             * @enum {string}
+             */
+            display_status: "active" | "expiring" | "overdue" | "lapsed" | "renewed" | "escalated" | "orphaned" | "restored" | "retired";
+            /** Days Left */
+            days_left: number;
+            /**
+             * Expiry Date
+             * Format: date
+             */
+            expiry_date: string;
+            /** Lapsed On */
+            lapsed_on: string | null;
+            /** Last Renewed On */
+            last_renewed_on: string | null;
+            /**
+             * Created On
+             * Format: date
+             */
+            created_on: string;
+            /** Review Period Months */
+            review_period_months: number;
+            owner: components["schemas"]["PersonRef"];
+            /** @description Owner, or the Chief Actuary when the owner has left. */
+            accountable: components["schemas"]["PersonRef"];
+            /** Is Orphan */
+            is_orphan: boolean;
+            /** Is Enforced */
+            is_enforced: boolean;
+            /**
+             * Is Expiring
+             * @description Active and 14 days or less from expiry.
+             */
+            is_expiring: boolean;
+            /** Double Charge */
+            double_charge: boolean;
+            /** Overlaps Glm Factor */
+            overlaps_glm_factor: string | null;
+            /** Hours Lost 12M */
+            hours_lost_12m: number;
+            /** Lost Quotes 12M */
+            lost_quotes_12m: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "strong_case_to_keep" | "review" | "weak_case_to_keep";
+            /** Source Document Id */
+            source_document_id: string | null;
+            /** Original Reason */
+            original_reason: string;
+            scorecard: components["schemas"]["ScorecardOut"];
+            double_charge_detail: components["schemas"]["DoubleChargeOut"] | null;
+            source: components["schemas"]["SourceDocOut"] | null;
+            latest_review: components["schemas"]["ReviewOut"] | null;
+            permissions: components["schemas"]["PermissionsOut"];
+            savings: components["schemas"]["RuleSavingsOut"] | null;
+            /** Owner Candidates */
+            owner_candidates: components["schemas"]["PersonRef"][];
+        };
+        /** RuleOption */
+        RuleOption: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** RuleSavingsOut */
+        RuleSavingsOut: {
+            /** Hours Saved */
+            hours_saved: number;
+            /** Overcharge Removed */
+            overcharge_removed: number;
+        };
+        /** RuleSummaryOut */
+        RuleSummaryOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Rule Type */
+            rule_type: string;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "critical" | "standard" | "light";
+            /** Effect Type */
+            effect_type: string;
+            /** Effect Value */
+            effect_value: number | null;
+            /** Effect Label */
+            effect_label: string;
+            /** Scope */
+            scope: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "lapsed" | "escalated" | "retired";
+            /**
+             * Display Status
+             * @enum {string}
+             */
+            display_status: "active" | "expiring" | "overdue" | "lapsed" | "renewed" | "escalated" | "orphaned" | "restored" | "retired";
+            /** Days Left */
+            days_left: number;
+            /**
+             * Expiry Date
+             * Format: date
+             */
+            expiry_date: string;
+            /** Lapsed On */
+            lapsed_on: string | null;
+            /** Last Renewed On */
+            last_renewed_on: string | null;
+            /**
+             * Created On
+             * Format: date
+             */
+            created_on: string;
+            /** Review Period Months */
+            review_period_months: number;
+            owner: components["schemas"]["PersonRef"];
+            /** @description Owner, or the Chief Actuary when the owner has left. */
+            accountable: components["schemas"]["PersonRef"];
+            /** Is Orphan */
+            is_orphan: boolean;
+            /** Is Enforced */
+            is_enforced: boolean;
+            /**
+             * Is Expiring
+             * @description Active and 14 days or less from expiry.
+             */
+            is_expiring: boolean;
+            /** Double Charge */
+            double_charge: boolean;
+            /** Overlaps Glm Factor */
+            overlaps_glm_factor: string | null;
+            /** Hours Lost 12M */
+            hours_lost_12m: number;
+            /** Lost Quotes 12M */
+            lost_quotes_12m: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "strong_case_to_keep" | "review" | "weak_case_to_keep";
+            /** Source Document Id */
+            source_document_id: string | null;
+        };
+        /** ScorecardOut */
+        ScorecardOut: {
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /** Hours Lost */
+            hours_lost: number;
+            /** Deal Value Lost */
+            deal_value_lost: number;
+            /** Premium Added */
+            premium_added: number;
+            /** Lost Quotes With Rule */
+            lost_quotes_with_rule: number;
+            /** Quotes Affected */
+            quotes_affected: number;
+            /** Related Claims Since Created */
+            related_claims_since_created: number;
+            /** Related Claims Amount */
+            related_claims_amount: number;
+            /** Model Already Prices */
+            model_already_prices: string | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "strong_case_to_keep" | "review" | "weak_case_to_keep";
+            /** Verdict Reasons */
+            verdict_reasons: string[];
+        };
+        /** SourceDocOut */
+        SourceDocOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Doc Date */
+            doc_date: string | null;
+            /** Author Name */
+            author_name: string | null;
+            /** Body */
+            body: string;
+            /** Highlight */
+            highlight: string | null;
+        };
+        /** StatusChangeOut */
+        StatusChangeOut: {
+            /** Rule Id */
+            rule_id: string;
+            /** Title */
+            title: string;
+            /** Before */
+            before: string;
+            /**
+             * After
+             * @enum {string}
+             */
+            after: "lapsed" | "escalated";
+            /** Message */
+            message: string;
+            /** Overcharge Removed */
+            overcharge_removed: number;
+            /** Hours Saved */
+            hours_saved: number;
+        };
+        /** SweepOut */
+        SweepOut: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Changes */
+            changes: string[];
+            /** Notifications Sent */
+            notifications_sent: number;
+        };
+        /** TimeMachineIn */
+        TimeMachineIn: {
+            /** Days */
+            days?: number | null;
+            /** To */
+            to?: string | null;
+        };
+        /** TimeMachineOut */
+        TimeMachineOut: {
+            /**
+             * From Date
+             * Format: date
+             */
+            from_date: string;
+            /**
+             * To Date
+             * Format: date
+             */
+            to_date: string;
+            /** Changes */
+            changes: components["schemas"]["StatusChangeOut"][];
+            /** Notifications Sent */
+            notifications_sent: number;
+            /** Hours Saved Before */
+            hours_saved_before: number;
+            /** Hours Saved After */
+            hours_saved_after: number;
+            /** Overcharge Removed Before */
+            overcharge_removed_before: number;
+            /** Overcharge Removed After */
+            overcharge_removed_after: number;
+        };
+        /** TimelineItem */
+        TimelineItem: {
+            /** Rule Id */
+            rule_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Expiry Date
+             * Format: date
+             */
+            expiry_date: string;
+            /** Days Left */
+            days_left: number;
+            /** Display Status */
+            display_status: string;
+            /** Tier */
+            tier: string;
+            /** Is Orphan */
+            is_orphan: boolean;
         };
         /** TodayOut */
         TodayOut: {
@@ -362,6 +1518,578 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_rules_api_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleSummaryOut"][];
+                };
+            };
+        };
+    };
+    list_people_api_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOut"][];
+                };
+            };
+        };
+    };
+    get_rule_api_rules__rule_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rule_history_api_rules__rule_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rule_cost_reports_api_rules__rule_id__cost_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleCostReportOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_decision_api_rules__rule_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_revive_api_rules__rule_id__revive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_revival_request_api_rules__rule_id__revival_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevivalRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_reassign_api_rules__rule_id__reassign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReassignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_options_api_cost_reports_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOptionsOut"];
+                };
+            };
+        };
+    };
+    create_cost_report_api_cost_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_cost_reports_api_cost_reports_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostReportOut"][];
+                };
+            };
+        };
+    };
+    dashboard_api_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+        };
+    };
+    list_notifications_api_notifications_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_read_api_notifications__notification_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_all_read_api_notifications_read_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListOut"];
+                };
+            };
+        };
+    };
+    email_preview_api_notifications__notification_id__email_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inbox_api_inbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxOut"];
+                };
+            };
+        };
+    };
+    time_machine_api_admin_time_machine_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeMachineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeMachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_reset_api_admin_reset_demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetOut"];
+                };
+            };
+        };
+    };
+    cron_sweep_api_cron_lapse_sweep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SweepOut"];
                 };
             };
         };

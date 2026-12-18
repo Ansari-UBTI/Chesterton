@@ -53,6 +53,15 @@ async def main(force: bool) -> int:
         print(f"  {'app_settings':13} {await _count(conn, 'app_settings')}")
     finally:
         await conn.close()
+
+    from app.db.migrate import apply_migrations
+    from app.db.session import get_engine
+
+    engine = get_engine()
+    try:
+        print("Migrations:", ", ".join(await apply_migrations(engine)) or "none")
+    finally:
+        await engine.dispose()
     return 0
 
 

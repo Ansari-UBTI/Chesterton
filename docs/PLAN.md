@@ -48,10 +48,13 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - [x] `backend/tests/domain/fixtures.py` (typed copy of seed rows) + pytest suite incl. boundaries (14 days, expiry day, day after) and the demo check
 - [ ] AI schema validation tests (Pydantic): Phase 4
 
-### Phase 3: Core screens
-- [ ] APIs: rules list/detail/history/cost reports/source, decisions, cost reports, inbox, notifications, dashboard KPIs
-- [ ] Time Machine + Reset demo + cron lapse sweep endpoints
-- [ ] Screens: dashboard, rules register, rule detail (no AI), report, inbox; Time Machine popover with lapse animation
+### Phase 3: Core screens + notifications
+- [x] Additive migration `backend/app/db/migrations/001_notification_reminders.sql` (`notifications.dedupe_key`, `created_at`, indexes), applied at API start, by `app.db.migrate` and after `app.scripts.seed`
+- [x] APIs: rules list/detail/history/cost reports, decisions (justify/renew/lighten/let lapse), revive, revival request, reassign, people, cost reports (+ options, mine), dashboard, inbox, notifications (read, read-all, email preview)
+- [x] Time Machine (`/api/admin/time-machine`), Reset demo (`/api/admin/reset-demo`, then reminders for the seed date), cron sweep (`/api/cron/lapse-sweep`, Bearer CRON_SECRET)
+- [x] Screens: dashboard (8 KPIs, expiry timeline, hours by rule, lapsed/hours-saved chart, R10 gauge, needs attention, recent changes, lapse banner), rules register (URL filters, density), rule detail (scorecard, double charge, history, cost reports, source highlight, owner card, justify & decide, reassign, restore/request revival), report cost, inbox
+- [x] Top bar: Time Machine popover (+7/+14/+30/date/reset) with sunset toasts, notifications bell with unread count, rules in ⌘K
+- [x] Playwright-only test sign-in (`VITE_E2E_TEST_LOGIN` build flag + backend `E2E_TEST_MODE`)
 
 ### Phase 4: AI layer
 - [ ] `app/ai/client.py` wrapper + `app/obs` (traces, spans, llm_calls, cost)

@@ -8,11 +8,19 @@ export const qk = {
   today: ['settings', 'today'] as const,
   rules: {
     all: ['rules'] as const,
-    list: (filters: Record<string, string>) => ['rules', 'list', filters] as const,
+    list: ['rules', 'list'] as const,
     detail: (id: string) => ['rules', 'detail', id] as const,
+    history: (id: string) => ['rules', 'history', id] as const,
+    costReports: (id: string) => ['rules', 'cost-reports', id] as const,
   },
+  people: ['people'] as const,
   dashboard: ['dashboard'] as const,
+  inbox: ['inbox'] as const,
   notifications: ['notifications'] as const,
+  reports: {
+    options: ['cost-reports', 'options'] as const,
+    mine: ['cost-reports', 'mine'] as const,
+  },
 }
 
 function describe(error: unknown): { title: string; description?: string } {

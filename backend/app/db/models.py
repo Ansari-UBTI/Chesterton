@@ -267,6 +267,9 @@ class Notification(Base):
     created_on: Mapped[date] = mapped_column(Date)
     is_read: Mapped[bool] = mapped_column(Boolean, server_default="false")
     is_seed: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # Added by app/db/migrations/001_notification_reminders.sql
+    dedupe_key: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 # ---------------------------------------------------------------- settings

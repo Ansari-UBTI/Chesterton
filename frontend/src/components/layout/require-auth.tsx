@@ -9,7 +9,7 @@ import { hasRole, type Role, useMe } from '@/lib/me'
 import { queryClient, setUnauthorizedHandler } from '@/lib/query'
 import { EmptyState } from './page'
 
-function FullPageLoader() {
+export function FullPageLoader() {
   return (
     <div className="flex min-h-dvh items-center justify-center" role="status" aria-label="Loading Chesterton">
       <LogoMark className="size-10 animate-pulse" />

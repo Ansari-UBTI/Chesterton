@@ -1,6 +1,4 @@
 import {
-  BellIcon,
-  CalendarDaysIcon,
   ChevronRightIcon,
   LogOutIcon,
   MenuIcon,
@@ -28,11 +26,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { signOut } from '@/lib/auth/session'
-import { formatDate } from '@/lib/format'
-import { useMe, useToday, useViewAs } from '@/lib/me'
+import { useMe, useViewAs } from '@/lib/me'
+import { NotificationsBell } from './notifications-bell'
 import { SidebarNav } from './sidebar'
+import { SimulatedDatePill } from './time-machine'
 
 export interface RouteHandle {
   crumb?: string
@@ -64,27 +62,6 @@ function Breadcrumbs() {
         ))}
       </ol>
     </nav>
-  )
-}
-
-/** "Today in Chesterton" pill. Admins get the Time Machine popover in Phase 3. */
-function SimulatedDatePill() {
-  const { data, isLoading } = useToday()
-  if (isLoading || !data) return <Skeleton className="h-8 w-44 rounded-full" />
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          tabIndex={0}
-          className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-surface px-3 text-[13px] shadow-sm"
-        >
-          <CalendarDaysIcon aria-hidden className="size-4 text-sunset-2" />
-          <span className="hidden text-muted sm:inline">Today in Chesterton:</span>
-          <span className="num font-medium">{formatDate(data.today)}</span>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>All expiries and KPIs are relative to this simulated date.</TooltipContent>
-    </Tooltip>
   )
 }
 
@@ -205,11 +182,7 @@ export function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
           <span className="hidden xl:inline">Search</span>
           <kbd className="rounded border border-border bg-surface-2 px-1.5 font-mono text-[11px]">⌘K</kbd>
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Notifications" asChild>
-          <Link to="/inbox">
-            <BellIcon />
-          </Link>
-        </Button>
+        <NotificationsBell />
         <span className="hidden sm:inline-flex">
           <ThemeToggle />
         </span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countdownLabel, daysBetween, formatDate, formatINR, formatPercent, initials } from './format'
+import { addMonthsISO, countdownLabel, daysBetween, formatDate, formatINR, formatPercent, initials } from './format'
 
 describe('formatINR', () => {
   it('uses Indian digit grouping below one lakh', () => {
@@ -37,6 +37,12 @@ describe('dates', () => {
   it('counts days across a year boundary', () => {
     expect(daysBetween('2026-12-18', '2027-01-01')).toBe(14)
     expect(daysBetween('2026-12-18', '2026-12-18')).toBe(0)
+  })
+
+  it('adds months like the backend, clamping to the end of shorter months', () => {
+    expect(addMonthsISO('2026-12-18', 6)).toBe('2027-06-18')
+    expect(addMonthsISO('2027-01-31', 1)).toBe('2027-02-28')
+    expect(addMonthsISO('2026-12-18', 12)).toBe('2027-12-18')
   })
 
   it('writes countdown chip copy', () => {

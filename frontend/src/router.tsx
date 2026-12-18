@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/app-shell'
-import { RequireAuth, RoleGate } from '@/components/layout/require-auth'
+import { FullPageLoader, RequireAuth, RoleGate } from '@/components/layout/require-auth'
 import { NotFound, RouteError } from '@/components/layout/route-error'
 import type { RouteHandle } from '@/components/layout/top-bar'
 
@@ -15,7 +15,12 @@ function later(title: string, description: string, phase: number): RouteObject['
 const h = (crumb: string): RouteHandle => ({ crumb })
 
 export const router = createBrowserRouter([
-  { path: '/login', lazy: () => import('@/routes/login'), errorElement: <RouteError /> },
+  {
+    path: '/login',
+    lazy: () => import('@/routes/login'),
+    errorElement: <RouteError />,
+    hydrateFallbackElement: <FullPageLoader />,
+  },
   {
     path: '/',
     element: (
@@ -24,6 +29,7 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     errorElement: <RouteError />,
+    hydrateFallbackElement: <FullPageLoader />,
     children: [
       {
         errorElement: <RouteError />,
@@ -34,7 +40,7 @@ export const router = createBrowserRouter([
             path: 'rules',
             handle: h('Rules'),
             children: [
-              { index: true, lazy: later('Rules register', 'Every rule, its owner, reason and expiry.', 3) },
+              { index: true, lazy: () => import('@/routes/rules/index') },
               {
                 path: 'import',
                 handle: h('Rule Finder'),
@@ -43,14 +49,10 @@ export const router = createBrowserRouter([
                   { index: true, lazy: later('Rule Finder', 'Find rules hiding in old memos and import them.', 4) },
                 ],
               },
-              { path: ':id', handle: h('Rule'), lazy: later('Rule detail', 'Scorecard, fence map, history.', 3) },
+              { path: ':id', handle: h('Rule'), lazy: () => import('@/routes/rules/detail') },
             ],
           },
-          {
-            path: 'report',
-            handle: h('Report cost'),
-            lazy: later('Report cost', 'Tell us what a rule cost you, in plain English.', 3),
-          },
+          { path: 'report', handle: h('Report cost'), lazy: () => import('@/routes/report') },
           {
             path: 'quotes',
             handle: h('Quote Workbench'),
@@ -66,7 +68,7 @@ export const router = createBrowserRouter([
             handle: h('Knowledge Graph'),
             lazy: later('Knowledge Graph', 'Rules, people, memos, claims and model factors.', 5),
           },
-          { path: 'inbox', handle: h('Inbox'), lazy: later('Inbox', 'Rules that need you, and notifications.', 3) },
+          { path: 'inbox', handle: h('Inbox'), lazy: () => import('@/routes/inbox') },
           {
             path: 'admin',
             handle: h('Admin'),

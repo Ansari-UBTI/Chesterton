@@ -28,6 +28,9 @@ Load `db/chesterton_neon.sql` (schema + demo data) into Neon, either:
 Expected: users 10, buildings 11, tenants 52, rules 13, quotes 145, policies 59, claims 80, cost_reports 150, documents 15.
 `/api/health` reports `"database":"unseeded"` until this is done.
 
+The API applies the additive migrations in `backend/app/db/migrations/` at startup (they never drop tables).
+To apply them by hand: `cd backend; uv run python -m app.db.migrate`.
+
 ## Run locally
 Each folder is self-contained. Use two terminals.
 

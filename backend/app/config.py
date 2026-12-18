@@ -59,6 +59,9 @@ class Settings(BaseSettings):
     # Upload limits
     max_upload_bytes: int = Field(default=5 * 1024 * 1024)
 
+    # Apply the additive SQL migrations in app/db/migrations at startup
+    auto_migrate: bool = True
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

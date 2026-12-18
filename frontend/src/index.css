@@ -207,6 +207,41 @@
   animation: glow-pulse 7s ease-in-out infinite;
 }
 
+/* Lapse moment: colour drains to grey while a sunset gradient sweeps across. */
+@keyframes lapse-drain {
+  0% {
+    filter: grayscale(0);
+    background: transparent;
+  }
+  35% {
+    background: color-mix(in oklab, var(--sunset-2) 14%, transparent);
+  }
+  100% {
+    filter: grayscale(0.85);
+    background: transparent;
+  }
+}
+@keyframes sunset-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+.animate-lapse {
+  animation: lapse-drain 2.4s ease-out both;
+  border-radius: 0.5rem;
+}
+.lapse-sweep {
+  background-image: linear-gradient(90deg, transparent, #fdb45c, #f2704e, #c2417a, transparent);
+  animation: sunset-sweep 2.2s ease-out 1 both;
+}
+.lapsed-title {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--status-lapsed) 70%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

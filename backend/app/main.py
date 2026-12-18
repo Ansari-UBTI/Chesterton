@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import auth_config, me
+from app.api import admin_time, auth_config, dashboard, inbox, me, reports, rules
 from app.api.schemas import HealthOut
 from app.config import get_settings
 from app.errors import ProblemError, install_error_handlers
@@ -21,6 +21,17 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    if settings.auto_migrate:
+        try:
+            from app.db.migrate import apply_migrations
+            from app.db.session import get_engine
+
+            await apply_migrations(get_engine())
+        except ProblemError:
+            pass  # database not configured: /api/health reports it
+        except Exception:
+            logging.getLogger("chesterton").warning("Could not apply migrations at startup", exc_info=True)
     yield
     try:
         from app.db.session import get_engine
@@ -82,6 +93,11 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_config.router)
     app.include_router(me.router)
+    app.include_router(rules.router)
+    app.include_router(reports.router)
+    app.include_router(dashboard.router)
+    app.include_router(inbox.router)
+    app.include_router(admin_time.router)
     return app
 
 

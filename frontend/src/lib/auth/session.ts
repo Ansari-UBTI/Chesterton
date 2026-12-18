@@ -10,10 +10,26 @@ export interface AuthSnapshot {
   accountName: string | null
 }
 
+/**
+ * Playwright-only sign-in: when the SPA is built with VITE_E2E_TEST_LOGIN=true, an email in sessionStorage
+ * is sent as `Bearer test:<email>`. The backend accepts it only with E2E_TEST_MODE=true outside production.
+ */
+export const E2E_EMAIL_KEY = 'chesterton.e2eEmail'
+function e2eEmail(): string | null {
+  if (import.meta.env.VITE_E2E_TEST_LOGIN !== 'true') return null
+  try {
+    return sessionStorage.getItem(E2E_EMAIL_KEY)
+  } catch {
+    return null
+  }
+}
+
 const listeners = new Set<() => void>()
 let snapshot: AuthSnapshot = { signedIn: false, accountName: null }
 
 function computeSnapshot(): AuthSnapshot {
+  const testEmail = e2eEmail()
+  if (testEmail) return { signedIn: true, accountName: testEmail }
   const account = getMsal()?.getActiveAccount() ?? null
   return account ? { signedIn: true, accountName: account.name ?? account.username } : { signedIn: false, accountName: null }
 }
@@ -41,6 +57,8 @@ const REFRESH_MARGIN_S = 5 * 60
  * about to expire). `access_token` mode: an access token for the API scope.
  */
 export async function getAccessToken(): Promise<string | null> {
+  const testEmail = e2eEmail()
+  if (testEmail) return `test:${testEmail}`
   const msal = getMsal()
   const account = msal?.getActiveAccount()
   if (!msal || !account) return null
@@ -75,6 +93,11 @@ export async function signInWithMicrosoft(next = '/dashboard'): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
+  if (e2eEmail()) {
+    sessionStorage.removeItem(E2E_EMAIL_KEY)
+    refreshAuth()
+    return
+  }
   const msal = getMsal()
   const account = msal?.getActiveAccount()
   if (msal && account) {
