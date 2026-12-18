@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
-import { useAuth, signOut } from '@/lib/auth/session'
+import { takePostLoginPath } from '@/lib/auth/msal'
+import { signOut, useAuth } from '@/lib/auth/session'
 import { hasRole, type Role, useMe } from '@/lib/me'
 import { queryClient, setUnauthorizedHandler } from '@/lib/query'
 import { EmptyState } from './page'
@@ -22,6 +23,13 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const me = useMe()
+
+  useEffect(() => {
+    // Microsoft redirects back to the registered URI (default "/"): continue to the page that was requested.
+    const target = takePostLoginPath()
+    if (target && target !== location.pathname + location.search) void navigate(target, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     setUnauthorizedHandler(() => {

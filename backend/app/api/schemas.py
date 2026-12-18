@@ -63,9 +63,11 @@ class AuthConfigOut(BaseModel):
     """Public sign-in settings for the SPA (IDs only, no secrets)."""
 
     microsoft_enabled: bool
+    mode: Literal["id_token", "access_token"]
     tenant_id: str | None
     client_id: str | None
-    api_scope: str | None
+    api_scope: str | None = Field(description="Only in access_token mode.")
+    redirect_path: str
 
 
 class HealthOut(BaseModel):

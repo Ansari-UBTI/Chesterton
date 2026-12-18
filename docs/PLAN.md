@@ -11,7 +11,8 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
   (`iss`, `aud`, `exp`, `scp`). `/api/me` maps email → `auth_identities` → `users` (admin emails → U10, else new staff user).
 - **Persona switch**: signed httpOnly cookie (`itsdangerous`), honoured only when the real user is admin and `DEMO_MODE=true`.
 - **Sign-in config lives in the backend only**: the SPA calls `GET /api/auth/config` (public IDs) at startup; no `VITE_ENTRA_*`.
-  One Entra app registration (SPA platform + exposed `access_as_user` scope).
+  `ENTRA_AUTH_MODE=id_token` (default) works with any registration that has a SPA platform (validates the ID token);
+  `access_token` mode needs an exposed `access_as_user` scope. Redirect path from `ENTRA_REDIRECT_PATH` (default `/`).
 - **Single `frontend/.env`** (committed, public): only `VITE_API_BASE_URL`.
 - **Test login**: backend-only `E2E_TEST_MODE` (`Bearer test:<email>`) for automated tests; refused in production. No dev sign-in UI.
 - **TypeScript 6.0.x** (not 7.x): typescript-eslint supports `<6.1`.

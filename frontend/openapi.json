@@ -140,6 +140,14 @@
             "type": "boolean",
             "title": "Microsoft Enabled"
           },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "id_token",
+              "access_token"
+            ],
+            "title": "Mode"
+          },
           "tenant_id": {
             "anyOf": [
               {
@@ -171,15 +179,22 @@
                 "type": "null"
               }
             ],
-            "title": "Api Scope"
+            "title": "Api Scope",
+            "description": "Only in access_token mode."
+          },
+          "redirect_path": {
+            "type": "string",
+            "title": "Redirect Path"
           }
         },
         "type": "object",
         "required": [
           "microsoft_enabled",
+          "mode",
           "tenant_id",
           "client_id",
-          "api_scope"
+          "api_scope",
+          "redirect_path"
         ],
         "title": "AuthConfigOut",
         "description": "Public sign-in settings for the SPA (IDs only, no secrets)."

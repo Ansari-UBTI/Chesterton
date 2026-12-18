@@ -36,6 +36,7 @@ def settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
         _env_file=None,
         entra_tenant_id=TENANT,
         entra_api_client_id=API_ID,
+        entra_auth_mode="access_token",
         session_secret="test-secret",
     )
 
@@ -73,8 +74,8 @@ async def test_accepts_a_v1_token_with_api_uri_audience(settings: Settings) -> N
 @pytest.mark.parametrize(
     ("overrides", "message"),
     [
-        ({"aud": "some-other-api"}, "Invalid access token"),
-        ({"iss": "https://login.microsoftonline.com/other-tenant/v2.0"}, "Invalid access token"),
+        ({"aud": "some-other-api"}, "Invalid sign-in token"),
+        ({"iss": "https://login.microsoftonline.com/other-tenant/v2.0"}, "Invalid sign-in token"),
         ({"exp": int(time.time()) - 3600}, "expired"),
         ({"scp": "User.Read"}, "access_as_user"),
         ({"preferred_username": None}, "no email"),
@@ -125,9 +126,11 @@ async def test_auth_config_exposes_only_public_ids(settings: Settings) -> None:
         body = (await client.get("/api/auth/config")).json()
     assert body == {
         "microsoft_enabled": True,
+        "mode": "access_token",
         "tenant_id": TENANT,
         "client_id": API_ID,
         "api_scope": f"api://{API_ID}/access_as_user",
+        "redirect_path": "/",
     }
 
 
@@ -149,3 +152,57 @@ async def test_accepts_a_custom_application_id_uri_as_audience(settings: Setting
     settings.entra_app_id_uri = "api://chesterton-api"
     identity = await entra.validate_entra_token(_token(aud="api://chesterton-api"), settings)
     assert identity.email == "priya.raman@shieldgeneral.demo"
+
+
+# ---------------------------------------------------------------- id_token mode (default)
+def _id_token(**overrides: Any) -> str:
+    """An ID token as Entra issues it to the SPA: aud = client id, v2 issuer, no scp."""
+    return _token(scp=None, **overrides)
+
+
+@pytest.fixture
+def id_settings(settings: Settings) -> Settings:
+    settings.entra_auth_mode = "id_token"
+    return settings
+
+
+async def test_id_token_mode_accepts_the_spa_id_token_without_a_scope(id_settings: Settings) -> None:
+    identity = await entra.validate_entra_token(_id_token(), id_settings)
+    assert identity.email == "priya.raman@shieldgeneral.demo"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"aud": "another-app-client-id"},
+        {"aud": f"api://{API_ID}"},
+        {"iss": f"https://sts.windows.net/{TENANT}/"},
+        {"exp": int(time.time()) - 3600},
+    ],
+)
+async def test_id_token_mode_rejects_tokens_for_other_apps_issuers_or_expired(
+    id_settings: Settings, overrides: dict[str, Any]
+) -> None:
+    with pytest.raises(Unauthorized):
+        await entra.validate_entra_token(_id_token(**overrides), id_settings)
+
+
+async def test_default_mode_is_id_token_with_root_redirect() -> None:
+    s = Settings(_env_file=None, session_secret="x")
+    assert s.entra_auth_mode == "id_token"
+    assert s.entra_redirect_path == "/"
+
+
+async def test_auth_config_in_id_token_mode_sends_no_api_scope(id_settings: Settings) -> None:
+    from httpx import ASGITransport, AsyncClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: id_settings
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        body = (await client.get("/api/auth/config")).json()
+    assert body["mode"] == "id_token"
+    assert body["api_scope"] is None
+    assert body["client_id"] == API_ID

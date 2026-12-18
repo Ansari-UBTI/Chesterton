@@ -27,8 +27,12 @@ class Settings(BaseSettings):
     # Database (Neon pooled connection string, sslmode=require)
     database_url: str = ""
 
-    # Microsoft Entra ID (single tenant). One app registration is enough: SPA platform + "Expose an API".
-    # The frontend gets the public IDs from GET /api/auth/config, so nothing Entra-related lives in the frontend.
+    # Microsoft Entra ID (single tenant). The frontend gets the public IDs from GET /api/auth/config,
+    # so nothing Entra-related lives in the frontend.
+    # id_token (default): any app registration with a Single-page application platform works as is.
+    # access_token: also needs "Expose an API" with the access_as_user scope (stricter, standard for APIs).
+    entra_auth_mode: Literal["id_token", "access_token"] = "id_token"
+    entra_redirect_path: str = "/"  # must match a SPA redirect URI on the app registration (origin + this path)
     entra_tenant_id: str = ""
     entra_api_client_id: str = ""
     entra_api_scope: str = "access_as_user"

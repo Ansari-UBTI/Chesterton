@@ -100,12 +100,22 @@ export interface components {
         AuthConfigOut: {
             /** Microsoft Enabled */
             microsoft_enabled: boolean;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "id_token" | "access_token";
             /** Tenant Id */
             tenant_id: string | null;
             /** Client Id */
             client_id: string | null;
-            /** Api Scope */
+            /**
+             * Api Scope
+             * @description Only in access_token mode.
+             */
             api_scope: string | null;
+            /** Redirect Path */
+            redirect_path: string;
         };
         /**
          * Capabilities

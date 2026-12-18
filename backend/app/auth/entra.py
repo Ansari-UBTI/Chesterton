@@ -1,8 +1,11 @@
-"""Microsoft Entra ID access-token validation (single tenant).
+"""Microsoft Entra ID token validation (single tenant).
 
-Validates signature against the tenant JWKS (cached by PyJWKClient), plus `iss`, `aud`, `exp`, `nbf`
-and the delegated scope `scp`. Accepts both v1 and v2 token formats because the API app
-registration's `accessTokenAcceptedVersion` decides which one Entra issues.
+Two modes (`ENTRA_AUTH_MODE`):
+- `id_token` (default): the SPA signs in with plain OpenID scopes (works with any app registration that has
+  a Single-page application platform, no "Expose an API" needed) and sends its Microsoft-signed ID token.
+  We check signature, `iss` (v2, our tenant), `aud` (= the SPA client id), `exp` and `tid`.
+- `access_token`: the SPA requests `api://<id>/access_as_user`; we also check `scp`. Accepts v1 and v2 tokens.
+Signing keys come from the tenant JWKS, cached by PyJWKClient.
 """
 
 from __future__ import annotations
@@ -44,6 +47,8 @@ def _valid_issuers(tenant_id: str) -> list[str]:
 
 
 def _valid_audiences(settings: Settings) -> list[str]:
+    if settings.entra_auth_mode == "id_token":
+        return [settings.spa_client_id]
     return sorted({settings.entra_api_client_id, f"api://{settings.entra_api_client_id}", settings.app_id_uri})
 
 
@@ -55,7 +60,11 @@ def _decode(token: str, settings: Settings) -> dict[str, Any]:
             signing_key.key,
             algorithms=ALGORITHMS,
             audience=_valid_audiences(settings),
-            issuer=_valid_issuers(settings.entra_tenant_id),
+            issuer=(
+                _valid_issuers(settings.entra_tenant_id)[:1]  # ID tokens from the v2 endpoint use the v2 issuer
+                if settings.entra_auth_mode == "id_token"
+                else _valid_issuers(settings.entra_tenant_id)
+            ),
             options={"require": ["exp", "iss", "aud"]},
             leeway=60,
         )
@@ -64,7 +73,7 @@ def _decode(token: str, settings: Settings) -> dict[str, Any]:
     except jwt.PyJWKClientConnectionError as e:
         raise ServiceUnavailable("Could not reach Microsoft to verify your sign-in.") from e
     except jwt.PyJWTError as e:
-        raise Unauthorized("Invalid access token.") from e
+        raise Unauthorized("Invalid sign-in token.") from e
     return claims
 
 
@@ -79,7 +88,7 @@ def _email_from_claims(claims: dict[str, Any]) -> str:
         value = claims.get(key)
         if isinstance(value, str) and "@" in value:
             return value.strip().lower()
-    raise Unauthorized("Access token has no email or UPN claim.")
+    raise Unauthorized("Sign-in token has no email or UPN claim.")
 
 
 async def validate_entra_token(token: str, settings: Settings | None = None) -> Identity:
@@ -90,7 +99,8 @@ async def validate_entra_token(token: str, settings: Settings | None = None) -> 
     claims = await run_in_threadpool(_decode, token, settings)
     if claims.get("tid") and claims["tid"] != settings.entra_tenant_id:
         raise Unauthorized("Token was issued for a different tenant.")
-    _require_scope(claims, settings.entra_api_scope)
+    if settings.entra_auth_mode == "access_token":
+        _require_scope(claims, settings.entra_api_scope)
     name = claims.get("name")
     return Identity(
         email=_email_from_claims(claims),

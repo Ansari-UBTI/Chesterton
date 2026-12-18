@@ -1,6 +1,6 @@
 import { InteractionRequiredAuthError } from '@azure/msal-browser'
 import { useSyncExternalStore } from 'react'
-import { getApiScopes, getMsal } from './msal'
+import { getAuthMode, getMsal, getScopes } from './msal'
 
 /** Sign-in state for the SPA: Microsoft Entra ID only (MSAL redirect flow). */
 
@@ -34,17 +34,31 @@ export function useAuth(): AuthSnapshot {
   )
 }
 
+const REFRESH_MARGIN_S = 5 * 60
+
+/**
+ * Bearer token for the API. `id_token` mode: the Microsoft-signed ID token (renewed silently when it is
+ * about to expire). `access_token` mode: an access token for the API scope.
+ */
 export async function getAccessToken(): Promise<string | null> {
   const msal = getMsal()
   const account = msal?.getActiveAccount()
   if (!msal || !account) return null
   try {
-    const result = await msal.acquireTokenSilent({ scopes: getApiScopes(), account })
+    if (getAuthMode() === 'id_token') {
+      let result = await msal.acquireTokenSilent({ scopes: getScopes(), account })
+      const exp = typeof result.idTokenClaims === 'object' ? (result.idTokenClaims as { exp?: number }).exp : undefined
+      if (!exp || exp - Date.now() / 1000 < REFRESH_MARGIN_S) {
+        result = await msal.acquireTokenSilent({ scopes: getScopes(), account, forceRefresh: true })
+      }
+      return result.idToken
+    }
+    const result = await msal.acquireTokenSilent({ scopes: getScopes(), account })
     return result.accessToken
   } catch (err) {
     if (err instanceof InteractionRequiredAuthError) {
       await msal.acquireTokenRedirect({
-        scopes: getApiScopes(),
+        scopes: getScopes(),
         account,
         state: window.location.pathname + window.location.search,
       })
@@ -57,7 +71,7 @@ export async function getAccessToken(): Promise<string | null> {
 export async function signInWithMicrosoft(next = '/dashboard'): Promise<void> {
   const msal = getMsal()
   if (!msal) throw new Error('Microsoft sign-in is not set up on the server.')
-  await msal.loginRedirect({ scopes: getApiScopes(), state: next, prompt: 'select_account' })
+  await msal.loginRedirect({ scopes: getScopes(), state: next, prompt: 'select_account' })
 }
 
 export async function signOut(): Promise<void> {

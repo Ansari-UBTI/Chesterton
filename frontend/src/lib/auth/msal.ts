@@ -13,12 +13,18 @@ export type AuthBootstrap =
   | { status: 'ready'; config: AuthConfig }
   | { status: 'unreachable'; message: string }
 
+/** OpenID scopes for sign-in. In `id_token` mode these are all we ask for (no "Expose an API" needed). */
+export const OIDC_SCOPES = ['openid', 'profile', 'email']
+
 let msal: PublicClientApplication | null = null
+let mode: AuthConfig['mode'] = 'id_token'
 let apiScopes: string[] = []
 let bootstrap: AuthBootstrap = { status: 'unreachable', message: 'Not initialised' }
 
 export const getMsal = (): PublicClientApplication | null => msal
-export const getApiScopes = (): string[] => apiScopes
+export const getAuthMode = (): AuthConfig['mode'] => mode
+/** Scopes to request: OpenID only (id_token mode) or the API scope (access_token mode). */
+export const getScopes = (): string[] => (mode === 'access_token' ? apiScopes : OIDC_SCOPES)
 export const getAuthBootstrap = (): AuthBootstrap => bootstrap
 
 /** Where to go after a redirect sign-in completes (carried in the MSAL `state`). */
@@ -43,15 +49,17 @@ async function fetchAuthConfig(): Promise<AuthBootstrap> {
 export async function initAuth(): Promise<void> {
   bootstrap = await fetchAuthConfig()
   if (bootstrap.status !== 'ready') return
-  const { microsoft_enabled, tenant_id, client_id, api_scope } = bootstrap.config
-  if (!microsoft_enabled || !tenant_id || !client_id || !api_scope) return
+  const { microsoft_enabled, tenant_id, client_id, api_scope, redirect_path } = bootstrap.config
+  if (!microsoft_enabled || !tenant_id || !client_id) return
+  if (bootstrap.config.mode === 'access_token' && !api_scope) return
+  const redirectUri = `${window.location.origin}${redirect_path}`
 
   const instance = new PublicClientApplication({
     auth: {
       clientId: client_id,
       authority: `https://login.microsoftonline.com/${tenant_id}`,
-      redirectUri: `${window.location.origin}/login`,
-      postLogoutRedirectUri: `${window.location.origin}/login`,
+      redirectUri,
+      postLogoutRedirectUri: redirectUri,
     },
     cache: { cacheLocation: 'sessionStorage' },
   })
@@ -76,5 +84,6 @@ export async function initAuth(): Promise<void> {
     }
   })
   msal = instance
-  apiScopes = [api_scope]
+  mode = bootstrap.config.mode
+  apiScopes = api_scope ? [api_scope] : []
 }

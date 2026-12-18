@@ -54,12 +54,17 @@ secrets: Microsoft sign-in settings come from the backend at startup (`GET /api/
 After changing backend request/response models, regenerate the frontend API types: `cd frontend; npm run gen:api`.
 
 ## Microsoft sign-in (Entra ID)
-One app registration is enough (Azure portal → Microsoft Entra ID → App registrations):
-1. **Authentication** → add platform **Single-page application**, redirect URI `http://localhost:5173/login`
-   (add your Vercel URL + `/login` later). No client secret is needed.
-2. **Expose an API** → set the Application ID URI (default `api://<client id>`) → add scope **`access_as_user`**
-   (who can consent: Admins and users).
-3. In `backend/.env`: `ENTRA_TENANT_ID` (Directory ID) and `ENTRA_API_CLIENT_ID` (Application/client ID).
+Chesterton works with an existing app registration as long as it has a **Single-page application** platform with
+redirect URI `http://localhost:5173` (add your Vercel URL later). No client secret and no "Expose an API" needed.
+
+In `backend/.env`:
+- `ENTRA_TENANT_ID` (Directory ID) and `ENTRA_API_CLIENT_ID` (Application/client ID)
+- `ENTRA_AUTH_MODE=id_token` (default): the SPA signs in with OpenID scopes and sends its Microsoft-signed ID token;
+  the backend checks signature, tenant, issuer, audience (= client ID) and expiry.
+- `ENTRA_REDIRECT_PATH=/` (default): must match the registered redirect URI (`<origin><path>`).
+
+Stricter option for production: on the registration, **Expose an API** with scope `access_as_user`, then set
+`ENTRA_AUTH_MODE=access_token`. The SPA then requests a real access token for the API and the backend also checks `scp`.
 
 ## Roles and access
 | Role | Can do |
