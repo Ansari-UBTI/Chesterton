@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import admin_time, auth_config, dashboard, inbox, me, reports, rules
+from app.api import admin_time, ai, auth_config, dashboard, inbox, me, reports, rules
 from app.api.schemas import HealthOut
 from app.config import get_settings
 from app.errors import ProblemError, install_error_handlers
@@ -98,6 +98,7 @@ def create_app() -> FastAPI:
     app.include_router(dashboard.router)
     app.include_router(inbox.router)
     app.include_router(admin_time.router)
+    app.include_router(ai.router)
     return app
 
 

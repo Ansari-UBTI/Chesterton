@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test -c ../e2e/playwright.config.ts",
-    "gen:api": "uv run --directory ../backend python -m app.scripts.export_openapi ../frontend/openapi.json && openapi-typescript openapi.json -o src/lib/api-types.ts"
+    "gen:api": "uv run --directory ../backend python -m app.scripts.export_openapi ../frontend/openapi.json && openapi-typescript openapi.json -o src/lib/api-types.ts",
+    "embed": "uv run --directory ../backend python -m app.scripts.embed"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.32.0",

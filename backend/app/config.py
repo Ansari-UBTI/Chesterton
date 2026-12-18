@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     azure_openai_endpoint: str = ""
     azure_openai_api_key: str = ""
     azure_openai_api_version: str = ""
+    azure_openai_api_mode: Literal["v1", "classic"] = "v1"  # classic = AzureOpenAI client + AZURE_OPENAI_API_VERSION
     azure_openai_chat_deployment: str = ""
     azure_openai_embedding_deployment: str = ""
 
