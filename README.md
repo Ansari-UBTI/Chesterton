@@ -24,11 +24,11 @@ Each folder is self-contained. Use two terminals.
 ```powershell
 cd backend
 uv sync
-copy .env.example .env        # first time only, then edit .env
+copy .env.example .env        # first time only, then fill in your values
 uv run uvicorn app.main:app --reload --port 8000
 ```
-Set at least `DATABASE_URL` in `backend/.env` to your **pooled** Neon connection string.
-Until Microsoft sign-in is configured, also set `E2E_TEST_MODE=true` to use the dev persona sign-in.
+`backend/.env` holds every secret and setting: the **pooled** Neon `DATABASE_URL`, Microsoft Entra IDs, `ADMIN_EMAILS`,
+Azure OpenAI keys. It is gitignored. Keep its keys in sync with `backend/.env.example` (same keys, placeholder values).
 
 Check it: http://localhost:8000/api/health should show `"database":"ok"`. API docs: http://localhost:8000/api/docs
 
@@ -36,11 +36,12 @@ Check it: http://localhost:8000/api/health should show `"database":"ok"`. API do
 ```powershell
 cd frontend
 npm install
-copy .env.example .env.local  # first time only, then edit .env.local
 npm run dev
 ```
-Open http://localhost:5173. Vite forwards `/api` to the backend on port 8000.
-With `VITE_E2E_TEST_MODE=true` the login page shows "Local dev sign-in" personas.
+Open http://localhost:5173 and sign in with Microsoft. Vite forwards `/api` to the backend on port 8000.
+
+The frontend has a single, committed `frontend/.env` with only `VITE_API_BASE_URL` (empty locally). It never holds
+secrets: Microsoft sign-in settings come from the backend at startup (`GET /api/auth/config`).
 
 ## Checks
 | | Frontend (`cd frontend`) | Backend (`cd backend`) |
@@ -53,8 +54,22 @@ With `VITE_E2E_TEST_MODE=true` the login page shows "Local dev sign-in" personas
 After changing backend request/response models, regenerate the frontend API types: `cd frontend; npm run gen:api`.
 
 ## Microsoft sign-in (Entra ID)
-- **API app registration**: expose the scope `access_as_user`. Put its tenant ID and client ID in `backend/.env`
-  (`ENTRA_TENANT_ID`, `ENTRA_API_CLIENT_ID`).
-- **SPA app registration**: platform *Single-page application*, redirect URI `http://localhost:5173/login`
-  (plus your Vercel URL later). Put its IDs and `api://<API client ID>/access_as_user` in `frontend/.env.local`.
-- Emails in `ADMIN_EMAILS` become Platform Admin (U10) on first sign-in; others get a new staff user.
+One app registration is enough (Azure portal → Microsoft Entra ID → App registrations):
+1. **Authentication** → add platform **Single-page application**, redirect URI `http://localhost:5173/login`
+   (add your Vercel URL + `/login` later). No client secret is needed.
+2. **Expose an API** → set the Application ID URI (default `api://<client id>`) → add scope **`access_as_user`**
+   (who can consent: Admins and users).
+3. In `backend/.env`: `ENTRA_TENANT_ID` (Directory ID) and `ENTRA_API_CLIENT_ID` (Application/client ID).
+
+## Roles and access
+| Role | Can do |
+|---|---|
+| staff | View everything, report rule costs, use the quote workbench and chatbot, request revival |
+| owner | Staff + justify / renew / lighten / let lapse their own rules, Rule Finder |
+| admin | **Everything**, plus Usage & Metrics, users, settings, Time Machine and Reset demo |
+
+- Emails listed in `ADMIN_EMAILS` (comma-separated) become **Platform Admin** on first sign-in.
+- Any other Microsoft account becomes a new **staff** user on first sign-in.
+- Admins assign roles to emails in **Admin → Users** (built in Phase 6). Until then, map an email in the Neon SQL Editor:
+  `INSERT INTO auth_identities (email, user_id) VALUES ('teammate@company.com', 'U05');` (U05 = Arjun, owner).
+- With `DEMO_MODE=true`, an admin can "View as" any demo persona from the user menu to show the other roles.

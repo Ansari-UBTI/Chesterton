@@ -10,11 +10,12 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - **Auth**: SPA gets an Entra access token for `api://<API_CLIENT_ID>/access_as_user`; FastAPI validates it against the tenant JWKS
   (`iss`, `aud`, `exp`, `scp`). `/api/me` maps email → `auth_identities` → `users` (admin emails → U10, else new staff user).
 - **Persona switch**: signed httpOnly cookie (`itsdangerous`), honoured only when the real user is admin and `DEMO_MODE=true`.
-- **Dev/E2E login**: when `E2E_TEST_MODE=true` and `APP_ENV != production`, the backend also accepts `Bearer test:<email>`.
-  The frontend shows a dev sign-in on `/login` only when `VITE_E2E_TEST_MODE=true`. Off by default; refused in production.
+- **Sign-in config lives in the backend only**: the SPA calls `GET /api/auth/config` (public IDs) at startup; no `VITE_ENTRA_*`.
+  One Entra app registration (SPA platform + exposed `access_as_user` scope).
+- **Single `frontend/.env`** (committed, public): only `VITE_API_BASE_URL`.
+- **Test login**: backend-only `E2E_TEST_MODE` (`Bearer test:<email>`) for automated tests; refused in production. No dev sign-in UI.
 - **TypeScript 6.0.x** (not 7.x): typescript-eslint supports `<6.1`.
 - **Layout**: `frontend/` and `backend/` are self-contained (install and run inside each folder). No root `package.json`; the database is Neon only (no local DB).
-- **Entra setup**: two app registrations (or one with an exposed API): SPA redirect URI `<origin>/login`; API exposes `access_as_user`.
 - Errors are RFC 7807 JSON (`type`, `title`, `detail`, `status`).
 
 ## Phases

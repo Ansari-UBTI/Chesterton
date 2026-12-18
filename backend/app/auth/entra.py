@@ -43,8 +43,8 @@ def _valid_issuers(tenant_id: str) -> list[str]:
     ]
 
 
-def _valid_audiences(api_client_id: str) -> list[str]:
-    return [api_client_id, f"api://{api_client_id}"]
+def _valid_audiences(settings: Settings) -> list[str]:
+    return sorted({settings.entra_api_client_id, f"api://{settings.entra_api_client_id}", settings.app_id_uri})
 
 
 def _decode(token: str, settings: Settings) -> dict[str, Any]:
@@ -54,7 +54,7 @@ def _decode(token: str, settings: Settings) -> dict[str, Any]:
             token,
             signing_key.key,
             algorithms=ALGORITHMS,
-            audience=_valid_audiences(settings.entra_api_client_id),
+            audience=_valid_audiences(settings),
             issuer=_valid_issuers(settings.entra_tenant_id),
             options={"require": ["exp", "iss", "aud"]},
             leeway=60,

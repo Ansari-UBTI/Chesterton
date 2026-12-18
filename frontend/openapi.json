@@ -27,6 +27,27 @@
         }
       }
     },
+    "/api/auth/config": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Microsoft sign-in settings for the SPA (public)",
+        "operationId": "auth_config_api_auth_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfigOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -113,6 +134,56 @@
   },
   "components": {
     "schemas": {
+      "AuthConfigOut": {
+        "properties": {
+          "microsoft_enabled": {
+            "type": "boolean",
+            "title": "Microsoft Enabled"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "api_scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Scope"
+          }
+        },
+        "type": "object",
+        "required": [
+          "microsoft_enabled",
+          "tenant_id",
+          "client_id",
+          "api_scope"
+        ],
+        "title": "AuthConfigOut",
+        "description": "Public sign-in settings for the SPA (IDs only, no secrets)."
+      },
       "Capabilities": {
         "properties": {
           "decide_own_rules": {

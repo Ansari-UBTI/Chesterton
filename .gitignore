@@ -1,10 +1,9 @@
-# secrets
+# secrets (backend/.env holds real keys). frontend/.env is public config and IS committed.
 .env
 .env.local
 .env.*.local
 backend/.env
-frontend/.env
-frontend/.env.local
+!frontend/.env
 
 # node
 node_modules/

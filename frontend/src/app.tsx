@@ -4,7 +4,7 @@ import { RouterProvider } from 'react-router/dom'
 import { Toaster } from 'sonner'
 import { ThemeProvider, useTheme } from '@/components/theme-provider'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { msal } from '@/lib/auth/msal'
+import { getMsal } from '@/lib/auth/msal'
 import { queryClient } from '@/lib/query'
 import { router } from '@/router'
 
@@ -24,5 +24,6 @@ export function App() {
       </QueryClientProvider>
     </ThemeProvider>
   )
+  const msal = getMsal()
   return msal ? <MsalProvider instance={msal}>{app}</MsalProvider> : app
 }

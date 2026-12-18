@@ -59,6 +59,15 @@ class ViewAsIn(BaseModel):
     persona_id: str | None = Field(default=None, description="User id to view as, or null to stop.")
 
 
+class AuthConfigOut(BaseModel):
+    """Public sign-in settings for the SPA (IDs only, no secrets)."""
+
+    microsoft_enabled: bool
+    tenant_id: str | None
+    client_id: str | None
+    api_scope: str | None
+
+
 class HealthOut(BaseModel):
     status: Literal["ok"]
     database: Literal["ok", "unconfigured", "error"]

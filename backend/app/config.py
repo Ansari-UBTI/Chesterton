@@ -27,10 +27,13 @@ class Settings(BaseSettings):
     # Database (Neon pooled connection string, sslmode=require)
     database_url: str = ""
 
-    # Microsoft Entra ID (single tenant). The SPA requests api://<api client id>/access_as_user.
+    # Microsoft Entra ID (single tenant). One app registration is enough: SPA platform + "Expose an API".
+    # The frontend gets the public IDs from GET /api/auth/config, so nothing Entra-related lives in the frontend.
     entra_tenant_id: str = ""
     entra_api_client_id: str = ""
     entra_api_scope: str = "access_as_user"
+    entra_spa_client_id: str = ""  # only if the SPA uses a separate app registration
+    entra_app_id_uri: str = ""  # only if the Application ID URI is not api://<api client id>
     admin_emails: str = ""
 
     # Demo + sessions
@@ -55,6 +58,21 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def spa_client_id(self) -> str:
+        return self.entra_spa_client_id if _is_real(self.entra_spa_client_id) else self.entra_api_client_id
+
+    @property
+    def app_id_uri(self) -> str:
+        if _is_real(self.entra_app_id_uri):
+            return self.entra_app_id_uri.rstrip("/")
+        return f"api://{self.entra_api_client_id}"
+
+    @property
+    def api_scope_uri(self) -> str:
+        """Full delegated scope the SPA requests, e.g. api://<id>/access_as_user."""
+        return f"{self.app_id_uri}/{self.entra_api_scope}"
 
     @property
     def admin_email_set(self) -> frozenset[str]:

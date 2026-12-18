@@ -111,3 +111,41 @@ def test_persona_cookie_rejects_personas_outside_the_demo_list(settings: Setting
 def test_test_login_is_never_enabled_in_production() -> None:
     s = Settings(_env_file=None, e2e_test_mode=True, app_env="production")
     assert s.test_login_enabled is False
+
+
+async def test_auth_config_exposes_only_public_ids(settings: Settings) -> None:
+    from httpx import ASGITransport, AsyncClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: settings
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        body = (await client.get("/api/auth/config")).json()
+    assert body == {
+        "microsoft_enabled": True,
+        "tenant_id": TENANT,
+        "client_id": API_ID,
+        "api_scope": f"api://{API_ID}/access_as_user",
+    }
+
+
+async def test_auth_config_reports_sign_in_off_when_entra_is_not_set() -> None:
+    from httpx import ASGITransport, AsyncClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, session_secret="x")
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        body = (await client.get("/api/auth/config")).json()
+    assert body["microsoft_enabled"] is False
+    assert body["client_id"] is None
+
+
+async def test_accepts_a_custom_application_id_uri_as_audience(settings: Settings) -> None:
+    settings.entra_app_id_uri = "api://chesterton-api"
+    identity = await entra.validate_entra_token(_token(aud="api://chesterton-api"), settings)
+    assert identity.email == "priya.raman@shieldgeneral.demo"
