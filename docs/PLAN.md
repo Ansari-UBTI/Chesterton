@@ -18,6 +18,9 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - **TypeScript 6.0.x** (not 7.x): typescript-eslint supports `<6.1`.
 - **Layout**: `frontend/` and `backend/` are self-contained (install and run inside each folder). No root `package.json`; the database is Neon only (no local DB).
 - Errors are RFC 7807 JSON (`type`, `title`, `detail`, `status`).
+- **Expiring = 14 days or less** (user requirement, overrides the skill's 30); `app_settings.expiring_window_days` (30) is the dashboard "due for review" horizon.
+- **Orphans** keep `owner_user_id` (history), but accountability (decisions, reminders) passes to the Chief Actuary until she reassigns.
+- Domain tests are **pytest** (the domain lives in the FastAPI backend); Vitest covers frontend logic.
 
 ## Phases
 ### Phase 0: Read and plan
@@ -40,9 +43,10 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - [ ] Verify against Neon (needs real `DATABASE_URL`)
 
 ### Phase 2: Domain + tests
-- [ ] `backend/app/domain/`: lifecycle (display status, sweep, decide, revive, reassign), pricing (model premium, rules, flags, price_without), double_charge, scorecard, savings
-- [ ] `backend/tests/domain/fixtures.py` (typed copy of seed rows) + the 18 mandatory tests from the `testing` skill
-- [ ] AI schema validation tests (Pydantic)
+- [x] `backend/app/domain/`: lifecycle (display status, creation validation, decide, revive, request revival, reassign, sweep), notifications (14/7/1-day reminders, email preview), pricing (model premium, rules, flags, price_without), double_charge, scorecard, savings
+- [x] Display statuses: active, expiring (≤ 14 days), overdue (transitional, before the sweep), lapsed, renewed, escalated, orphaned (accountable = Chief Actuary U07), restored
+- [x] `backend/tests/domain/fixtures.py` (typed copy of seed rows) + pytest suite incl. boundaries (14 days, expiry day, day after) and the demo check
+- [ ] AI schema validation tests (Pydantic): Phase 4
 
 ### Phase 3: Core screens
 - [ ] APIs: rules list/detail/history/cost reports/source, decisions, cost reports, inbox, notifications, dashboard KPIs
