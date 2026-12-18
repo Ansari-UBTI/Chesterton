@@ -24,7 +24,8 @@ import {
   StatusPill,
   TierBadge,
 } from '@/components/rules/badges'
-import { DecidePanel } from '@/components/rules/decide-panel'
+import { DecideAi, type Lighter, ScorecardAi } from '@/components/ai/rule-ai'
+import { type AiCheck, DecidePanel } from '@/components/rules/decide-panel'
 import { EVENT_COPY, STATUS_META } from '@/components/rules/status-meta'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -441,6 +442,8 @@ export function RuleDetailView({
   }
 }) {
   const [justification, setJustification] = useState('')
+  const [aiCheck, setAiCheck] = useState<(AiCheck & { text: string }) | null>(null)
+  const [lighter, setLighter] = useState<Lighter | null>(null)
   const lapsed = rule.display_status === 'lapsed'
   const meta = STATUS_META[rule.display_status]
   const pendingReview = rule.latest_review?.decision === 'pending' ? rule.latest_review : null
@@ -495,7 +498,7 @@ export function RuleDetailView({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="scorecard">
-            <Scorecard rule={rule} aiSlot={slots?.scorecardAi} />
+            <Scorecard rule={rule} aiSlot={slots?.scorecardAi ?? <ScorecardAi rule={rule} />} />
           </TabsContent>
           {slots?.fenceMap && <TabsContent value="fence">{slots.fenceMap}</TabsContent>}
           <TabsContent value="history">
@@ -528,11 +531,30 @@ export function RuleDetailView({
           )}
           {rule.permissions.can_decide && (
             <DecidePanel
+              key={lighter?.proposal_title ?? 'own'}
               rule={rule}
               today={today}
               justification={justification}
               onJustificationChange={setJustification}
-              lighterDefault={{ description: rule.latest_review?.lighter_proposal ?? null }}
+              aiCheck={aiCheck?.text === justification ? aiCheck : null}
+              aiSlot={
+                <DecideAi
+                  rule={rule}
+                  justification={justification}
+                  onCheck={(c) => setAiCheck({ ...c, text: justification })}
+                  onLighter={setLighter}
+                />
+              }
+              openLighter={lighter !== null}
+              lighterDefault={
+                lighter
+                  ? {
+                      description: `${lighter.proposal_title}. ${lighter.protection_kept}`,
+                      effect_value: lighter.new_effect_value,
+                      scope: lighter.new_scope,
+                    }
+                  : { description: rule.latest_review?.lighter_proposal ?? null }
+              }
             />
           )}
           {rule.permissions.can_reassign && <ReassignCard rule={rule} />}

@@ -36,6 +36,7 @@ export function DecidePanel({
   justification,
   onJustificationChange,
   lighterDefault,
+  openLighter = false,
 }: {
   rule: RuleDetail
   today: string
@@ -43,12 +44,14 @@ export function DecidePanel({
   aiCheck?: AiCheck | null
   justification: string
   onJustificationChange: (v: string) => void
-  lighterDefault?: { description?: string | null; effect_value?: number | null }
+  lighterDefault?: { description?: string | null; effect_value?: number | null; scope?: Record<string, unknown> }
+  /** Open the Lighten dialog straight away (after "Use this" on an AI suggestion). */
+  openLighter?: boolean
 }) {
   const decision = useDecision(rule.id)
   const max = rule.permissions.max_months
   const [months, setMonths] = useState(Math.min(max, 6))
-  const [lighterOpen, setLighterOpen] = useState(false)
+  const [lighterOpen, setLighterOpen] = useState(openLighter)
   const [lighterText, setLighterText] = useState(lighterDefault?.description ?? '')
   const [lighterValue, setLighterValue] = useState<string>(
     lighterDefault?.effect_value != null ? String(lighterDefault.effect_value) : rule.effect_value != null ? String(rule.effect_value) : '',
@@ -65,7 +68,7 @@ export function DecidePanel({
       months: kind === 'renew' || kind === 'lighten' ? months : null,
       lighter:
         kind === 'lighten'
-          ? { description: lighterText || null, effect_value: lighterValue === '' ? null : Number(lighterValue) }
+          ? { description: lighterText || null, effect_value: lighterValue === '' ? null : Number(lighterValue), scope: lighterDefault?.scope ?? null }
           : null,
       ai_grade: aiCheck?.grade ?? null,
       ai_feedback: aiCheck?.feedback ?? null,
@@ -163,11 +166,14 @@ export function DecidePanel({
             </Field>
           )}
           <p className="rounded-lg bg-surface-2 p-3 text-sm text-muted">{CONSEQUENCE.lighten(rule, until)}</p>
+          {!enough && (
+            <p className="text-sm text-status-overdue">Write your reason first (at least {MIN_JUSTIFICATION} characters) in the panel.</p>
+          )}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setLighterOpen(false)}>
               Cancel
             </Button>
-            <Button disabled={!lighterText.trim() || decision.isPending} onClick={() => submit('lighten')}>
+            <Button disabled={!enough || !lighterText.trim() || decision.isPending} onClick={() => submit('lighten')}>
               <CheckIcon /> Lighten and renew
             </Button>
           </div>

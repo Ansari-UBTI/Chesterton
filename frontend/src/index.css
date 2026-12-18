@@ -251,3 +251,14 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Citation chips ([D15], [R01]) */
+@layer components {
+  .chip-cite {
+    @apply mx-0.5 inline-flex items-center rounded-md border border-brand/25 bg-brand-soft px-1.5 font-mono text-[11px] leading-5 font-medium text-brand transition-colors;
+  }
+  button.chip-cite:hover,
+  a.chip-cite:hover {
+    @apply border-brand/60;
+  }
+}

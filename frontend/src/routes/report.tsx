@@ -2,6 +2,7 @@ import { CheckCircle2Icon, MessageSquareWarningIcon, SendIcon } from 'lucide-rea
 import { type ReactNode, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
+import { ReportAi } from '@/components/ai/report-ai'
 import { EmptyState, PageHeader } from '@/components/layout/page'
 import { RuleId } from '@/components/rules/badges'
 import { Button } from '@/components/ui/button'
@@ -177,5 +178,5 @@ export function ReportPage({ aiSlot }: { aiSlot?: (apply: (d: Partial<ReportDraf
 
 export function Component() {
   const [params] = useSearchParams()
-  return <ReportPage key={params.get('rule') ?? ''} />
+  return <ReportPage key={params.get('rule') ?? ''} aiSlot={(apply) => <ReportAi apply={apply} />} />
 }

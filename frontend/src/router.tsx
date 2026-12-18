@@ -46,7 +46,7 @@ export const router = createBrowserRouter([
                 handle: h('Rule Finder'),
                 element: <RoleGate roles={['owner']} />,
                 children: [
-                  { index: true, lazy: later('Rule Finder', 'Find rules hiding in old memos and import them.', 4) },
+                  { index: true, lazy: () => import('@/routes/rules/import') },
                 ],
               },
               { path: ':id', handle: h('Rule'), lazy: () => import('@/routes/rules/detail') },

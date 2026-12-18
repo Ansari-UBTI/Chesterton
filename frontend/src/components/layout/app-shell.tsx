@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router'
+import { ChatLauncher } from '@/components/ai/chat-drawer'
 import { CommandPalette } from './command-palette'
 import { PersonaBanner } from './persona-banner'
 import { Sidebar } from './sidebar'
@@ -59,6 +60,7 @@ export function AppShell() {
         </main>
       </div>
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      <ChatLauncher />
       <ScrollRestoration />
     </div>
   )
