@@ -1,0 +1,62 @@
+# Chesterton build plan
+
+Stack: **React + Vite + TypeScript SPA** (`frontend/`) + **FastAPI / Python 3.12** (`backend/`), Neon Postgres + pgvector,
+Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.md` + `.claude/skills/*`
+(skills win on detail, `PROMPT_1_CLAUDE_CODE.md` wins on scope and stack).
+
+## Decisions
+- **DB is the source of truth.** SQLAlchemy 2.0 models mirror `db/chesterton_neon.sql` exactly. No Alembic, no `create_all`.
+- **"Today"** = `app_settings.simulated_today`, read through `get_today(session)`; domain functions take `today` as a parameter.
+- **Auth**: SPA gets an Entra access token for `api://<API_CLIENT_ID>/access_as_user`; FastAPI validates it against the tenant JWKS
+  (`iss`, `aud`, `exp`, `scp`). `/api/me` maps email → `auth_identities` → `users` (admin emails → U10, else new staff user).
+- **Persona switch**: signed httpOnly cookie (`itsdangerous`), honoured only when the real user is admin and `DEMO_MODE=true`.
+- **Dev/E2E login**: when `E2E_TEST_MODE=true` and `APP_ENV != production`, the backend also accepts `Bearer test:<email>`.
+  The frontend shows a dev sign-in on `/login` only when `VITE_E2E_TEST_MODE=true`. Off by default; refused in production.
+- **TypeScript 6.0.x** (not 7.x): typescript-eslint supports `<6.1`.
+- Errors are RFC 7807 JSON (`type`, `title`, `detail`, `status`).
+
+## Phases
+### Phase 0: Read and plan
+- [x] Read CLAUDE.md, all six skills, `db/chesterton_neon.sql`
+- [x] Write this plan
+
+### Phase 1: Foundation
+- [x] git init, `.gitignore`, first commit of the starter kit
+- [x] `backend/`: uv project, settings, async engine, SQLAlchemy models for every table, RFC 7807 errors, request-timing middleware
+- [x] Entra JWT validation (cached JWKS), `get_current_user` (real → effective user), `require_role`, persona switch cookie
+- [x] `/api/me`, `/api/settings/today`, `/api/session/view-as`, `/api/health`, CORS
+- [x] `frontend/`: Vite + React + TS strict, Tailwind v4 + shadcn-style components, Dusk tokens (light/dark), ThemeProvider
+- [x] React Router data router with lazy routes + auth guard, TanStack Query, typed API client (`openapi-typescript`)
+- [x] MSAL React (redirect flow) + bearer token on every request
+- [x] App shell: collapsible sidebar, glass top bar with simulated date pill, persona banner, user menu, theme toggle
+- [x] `/login` page (sunset horizon hero, fence silhouette, Microsoft button)
+- [x] Root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`, `gen:api`, `embed`)
+- [x] Verify: `npm run build`, `npm run lint`, `npm run typecheck`, backend starts, `/api/me` with a dev token against a local Postgres
+- [ ] Verify `/api/me` with a real Entra token (needs real `.env` values)
+
+### Phase 2: Domain + tests
+- [ ] `backend/app/domain/`: lifecycle (display status, sweep, decide, revive, reassign), pricing (model premium, rules, flags, price_without), double_charge, scorecard, savings
+- [ ] `backend/tests/domain/fixtures.py` (typed copy of seed rows) + the 18 mandatory tests from the `testing` skill
+- [ ] AI schema validation tests (Pydantic)
+
+### Phase 3: Core screens
+- [ ] APIs: rules list/detail/history/cost reports/source, decisions, cost reports, inbox, notifications, dashboard KPIs
+- [ ] Time Machine + Reset demo + cron lapse sweep endpoints
+- [ ] Screens: dashboard, rules register, rule detail (no AI), report, inbox; Time Machine popover with lapse animation
+
+### Phase 4: AI layer
+- [ ] `app/ai/client.py` wrapper + `app/obs` (traces, spans, llm_calls, cost)
+- [ ] Embed script, RAG retrieval, graph context
+- [ ] 7 features: Rule Finder, Ask Chesterton (SSE), Justification Checker, Double-Charge explainer, Lighter-Rule, What-If, Cost Report Parser
+- [ ] Chat drawer UI with citations
+
+### Phase 5: Visual layer
+- [ ] Campus view, Quote Workbench waterfall + what-if, Fence Map + full knowledge graph
+
+### Phase 6: Admin
+- [ ] Usage & Metrics, trace waterfall, users & identities, settings (model pricing, USD→INR, window)
+
+### Phase 7: Hardening
+- [ ] Playwright demo check, CI (frontend + backend jobs), lapse-sweep scheduled workflow
+- [ ] Error/loading states, code-splitting, Dockerfile, `vercel.json`, `.env.example` split, README draft
+- [ ] Final `npm run build && npm test`
