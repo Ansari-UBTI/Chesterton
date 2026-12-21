@@ -69,7 +69,7 @@ async def get_identity(request: Request, settings: Annotated[Settings, Depends(g
     return await validate_entra_token(token, settings)
 
 
-async def _next_user_id(session: AsyncSession) -> str:
+async def next_user_id(session: AsyncSession) -> str:
     ids = (await session.scalars(select(User.id))).all()
     numbers = [int(m.group(1)) for i in ids if (m := re.fullmatch(r"U(\d+)", i))]
     return f"U{(max(numbers, default=0) + 1):02d}"
@@ -97,7 +97,7 @@ async def resolve_real_user(session: AsyncSession, identity: Identity, settings:
         if existing is not None:
             user_id = existing.id
         else:
-            user_id = await _next_user_id(session)
+            user_id = await next_user_id(session)
             local = identity.email.split("@", 1)[0]
             session.add(
                 User(

@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.deps import AdminUser
+from app.auth.deps import AdminUser, next_user_id
 from app.db.models import AppSetting, AuthIdentity, LlmCall, ModelPricing, Span, Trace, User
 from app.db.session import get_session
 from app.db.settings import USD_INR_RATE, get_usd_inr_rate
-from app.errors import NotFound, UnprocessableRule
+from app.errors import Conflict, NotFound, UnprocessableRule
 from app.obs.cost import invalidate_price_cache
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -225,6 +225,8 @@ class PersonaOut(BaseModel):
     name: str
     title: str
     role: str
+    persona: str
+    is_seed: bool
 
 
 class UsersOut(BaseModel):
@@ -232,20 +234,44 @@ class UsersOut(BaseModel):
     personas: list[PersonaOut]
 
 
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+AppRole = Literal["staff", "owner", "admin"]
+JobPersona = Literal[
+    "underwriter",
+    "pricing_analyst",
+    "risk_surveyor",
+    "pricing_actuary",
+    "head_of_underwriting",
+    "chief_actuary",
+    "platform_admin",
+]
+
+
 class IdentityIn(BaseModel):
-    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)
+    email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
     user_id: str
+
+
+class PersonIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
+    title: str = Field(min_length=2, max_length=120)
+    persona: JobPersona
+    role: AppRole
 
 
 async def _users(session: AsyncSession) -> UsersOut:
     identities = (await session.scalars(select(AuthIdentity).order_by(AuthIdentity.email))).all()
-    people = (await session.scalars(select(User).where(User.status == "active").order_by(User.id))).all()
+    people = (await session.scalars(select(User).where(User.status == "active").order_by(User.is_seed, User.id))).all()
     return UsersOut(
         identities=[
             IdentityOut(email=i.email, display_name=i.display_name, user_id=i.user_id, last_login_at=i.last_login_at)
             for i in identities
         ],
-        personas=[PersonaOut(id=u.id, name=u.name, title=u.title, role=u.role) for u in people],
+        personas=[
+            PersonaOut(id=u.id, name=u.name, title=u.title, role=u.role, persona=u.persona, is_seed=u.is_seed)
+            for u in people
+        ],
     )
 
 
@@ -268,6 +294,37 @@ async def map_user(body: IdentityIn, ctx: AdminUser, session: SessionDep) -> Use
             session.add(AuthIdentity(email=email, user_id=person.id))
         else:
             row.user_id = person.id
+    return await _users(session)
+
+
+@router.post("/people", response_model=UsersOut, summary="Create a real person with a role and link their email")
+async def create_person(body: PersonIn, ctx: AdminUser, session: SessionDep) -> UsersOut:
+    email = body.email.strip().lower()
+    if email == ctx.identity.email and body.role != "admin":
+        raise UnprocessableRule("You can't remove your own admin access. Give yourself the admin role.")
+    async with session.begin():
+        taken = await session.scalar(select(User.id).where(func.lower(User.email) == email))
+        if taken is not None:
+            raise Conflict(f"{email} already belongs to person {taken}. Pick them under Sign-in accounts instead.")
+        user_id = await next_user_id(session)
+        session.add(
+            User(
+                id=user_id,
+                name=body.name.strip(),
+                email=email,
+                persona=body.persona,
+                role=body.role,
+                title=body.title.strip(),
+                status="active",
+                is_seed=False,
+            )
+        )
+        await session.flush()
+        row = await session.get(AuthIdentity, email)
+        if row is None:
+            session.add(AuthIdentity(email=email, user_id=user_id, display_name=body.name.strip()))
+        else:
+            row.user_id = user_id
     return await _users(session)
 
 

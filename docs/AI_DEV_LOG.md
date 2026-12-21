@@ -16,6 +16,7 @@ How we built Chesterton with AI pair programming. One entry per working session.
 | | | Copilot code review | | | |
 | | | Copilot coding agent (Issue #) | | | |
 | 4-6 | 2026-12-18 | Claude Code (Opus 5.5) | Phase 4 screens, Phase 5 visual pages, Phase 6 admin, deploy config | Reason check, lighter rule, scorecard explanation, Rule Finder, plain-English report, chat drawer; Quote Workbench, campus, knowledge graph, Fence Map; usage, traces, users, settings; `vercel.json`, CI and lapse-sweep workflows | All 7 AI features called live on Azure; pages opened in the browser against Neon; lint, types, tests and build |
+| 7 | 2026-12-21 | GitHub Copilot (Agent mode) | Admin email signed in as demo persona Anand Prakash; let admins create real people with their own role in the UI | `POST /api/admin/people` (name, email, title, job persona, role staff/owner/admin; non-seed user + email link; blocks self-demotion, rejects taken emails); Users & roles page gets a "Create a person" form and groups people into "Your team" vs "Demo personas" | 135 pytest (incl. new self-lockout guard cases), ruff, mypy, tsc, eslint green |
 
 ## Customisations we created for the AI
 - `CLAUDE.md`: project memory for Claude Code

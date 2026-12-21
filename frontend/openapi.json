@@ -1695,6 +1695,47 @@
         }
       }
     },
+    "/api/admin/people": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create a real person with a role and link their email",
+        "operationId": "create_person_api_admin_people_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/settings": {
       "get": {
         "tags": [
@@ -3995,6 +4036,59 @@
         ],
         "title": "PermissionsOut"
       },
+      "PersonIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "persona": {
+            "type": "string",
+            "enum": [
+              "underwriter",
+              "pricing_analyst",
+              "risk_surveyor",
+              "pricing_actuary",
+              "head_of_underwriting",
+              "chief_actuary",
+              "platform_admin"
+            ],
+            "title": "Persona"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "owner",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "title",
+          "persona",
+          "role"
+        ],
+        "title": "PersonIn"
+      },
       "PersonOut": {
         "properties": {
           "id": {
@@ -4134,6 +4228,14 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "persona": {
+            "type": "string",
+            "title": "Persona"
+          },
+          "is_seed": {
+            "type": "boolean",
+            "title": "Is Seed"
           }
         },
         "type": "object",
@@ -4141,7 +4243,9 @@
           "id",
           "name",
           "title",
-          "role"
+          "role",
+          "persona",
+          "is_seed"
         ],
         "title": "PersonaOut"
       },

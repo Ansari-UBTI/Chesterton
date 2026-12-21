@@ -787,6 +787,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a real person with a role and link their email */
+        post: operations["create_person_api_admin_people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings": {
         parameters: {
             query?: never;
@@ -1591,6 +1608,25 @@ export interface components {
             /** Max Months */
             max_months: number;
         };
+        /** PersonIn */
+        PersonIn: {
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Title */
+            title: string;
+            /**
+             * Persona
+             * @enum {string}
+             */
+            persona: "underwriter" | "pricing_analyst" | "risk_surveyor" | "pricing_actuary" | "head_of_underwriting" | "chief_actuary" | "platform_admin";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "staff" | "owner" | "admin";
+        };
         /** PersonOut */
         PersonOut: {
             /** Id */
@@ -1655,6 +1691,10 @@ export interface components {
             title: string;
             /** Role */
             role: string;
+            /** Persona */
+            persona: string;
+            /** Is Seed */
+            is_seed: boolean;
         };
         /** PriceOut */
         PriceOut: {
@@ -3756,6 +3796,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["IdentityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_person_api_admin_people_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonIn"];
             };
         };
         responses: {

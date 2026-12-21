@@ -206,3 +206,20 @@ async def test_auth_config_in_id_token_mode_sends_no_api_scope(id_settings: Sett
     assert body["mode"] == "id_token"
     assert body["api_scope"] is None
     assert body["client_id"] == API_ID
+
+
+# ---------------------------------------------------------------- admin: create a real person
+@pytest.mark.parametrize("role", ["staff", "owner"])
+async def test_admin_cannot_create_a_non_admin_person_for_their_own_email(role: str) -> None:
+    from types import SimpleNamespace
+    from typing import cast
+
+    from app.api.admin import PersonIn, create_person
+    from app.auth.deps import AuthContext
+    from app.errors import UnprocessableRule
+
+    me = entra.Identity(email="me@ubtiinc.com", name="Me", subject="s")
+    ctx = cast(AuthContext, SimpleNamespace(identity=me))
+    body = PersonIn(name="Me", email="Me@UBTIinc.com", title="Pricing Actuary", persona="pricing_actuary", role=role)
+    with pytest.raises(UnprocessableRule, match="own admin access"):
+        await create_person(body, ctx, cast(Any, None))
