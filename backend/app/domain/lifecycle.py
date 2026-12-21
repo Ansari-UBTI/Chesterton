@@ -159,7 +159,9 @@ def can_decide(rule: RuleState, owner: Person | None, actor: Person) -> bool:
         return False
     if rule.status == "escalated":
         return actor.is_chief_actuary
-    return actor.id == accountable_owner_id(rule, owner)
+    if is_orphan(owner):
+        return actor.is_chief_actuary
+    return actor.id == rule.owner_user_id
 
 
 def _ensure_can_decide(rule: RuleState, owner: Person | None, actor: Person) -> None:
@@ -286,7 +288,8 @@ def revive(
     if rule.status != "lapsed":
         raise LifecycleError(f"Only lapsed rules can be restored; {rule.id} is {rule.status}.")
     if not (
-        actor.is_admin or (actor.role == "owner" and actor.id in {accountable_owner_id(rule, owner), CHIEF_ACTUARY_ID})
+        actor.is_admin
+        or (actor.role == "owner" and (actor.id == accountable_owner_id(rule, owner) or actor.is_chief_actuary))
     ):
         raise NotAllowedError(f"Only the owner of {rule.id}, the Chief Actuary or an admin can restore it.")
     cleaned = " ".join(reason.split())

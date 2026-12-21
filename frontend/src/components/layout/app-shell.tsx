@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router'
 import { ChatLauncher } from '@/components/ai/chat-drawer'
 import { CommandPalette } from './command-palette'
-import { PersonaBanner } from './persona-banner'
 import { Sidebar } from './sidebar'
 import { TopBar } from './top-bar'
 
@@ -53,7 +52,6 @@ export function AppShell() {
       </a>
       <Sidebar collapsed={collapsed} onToggle={toggle} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <PersonaBanner />
         <TopBar onOpenSearch={() => setSearchOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
           <Outlet />

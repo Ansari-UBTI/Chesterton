@@ -8,8 +8,8 @@ Microsoft Entra ID (MSAL React + JWT validation), Azure OpenAI. Specs: `CLAUDE.m
 - **DB is the source of truth.** SQLAlchemy 2.0 models mirror `db/chesterton_neon.sql` exactly. No Alembic, no `create_all`.
 - **"Today"** = `app_settings.simulated_today`, read through `get_today(session)`; domain functions take `today` as a parameter.
 - **Auth**: SPA gets an Entra access token for `api://<API_CLIENT_ID>/access_as_user`; FastAPI validates it against the tenant JWKS
-  (`iss`, `aud`, `exp`, `scp`). `/api/me` maps email → `auth_identities` → `users` (admin emails → U10, else new staff user).
-- **Persona switch**: signed httpOnly cookie (`itsdangerous`), honoured only when the real user is admin and `DEMO_MODE=true`.
+  (`iss`, `aud`, `exp`, `scp`). `/api/me` maps email → `auth_identities` → `users` (admin emails → their own admin user, else a new staff user; demo people never sign in).
+- **No persona switch** (removed 2026-12-21): only real people sign in; admins create people and roles in Admin → Users & roles.
 - **Sign-in config lives in the backend only**: the SPA calls `GET /api/auth/config` (public IDs) at startup; no `VITE_ENTRA_*`.
   `ENTRA_AUTH_MODE=id_token` (default) works with any registration that has a SPA platform (validates the ID token);
   `access_token` mode needs an exposed `access_as_user` scope. Redirect path from `ENTRA_REDIRECT_PATH` (default `/`).

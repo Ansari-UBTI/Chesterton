@@ -72,23 +72,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/session/view-as": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Demo persona switcher (admin, DEMO_MODE only) */
-        post: operations["view_as_api_session_view_as_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/rules": {
         parameters: {
             query?: never;
@@ -1459,17 +1442,9 @@ export interface components {
         /** MeOut */
         MeOut: {
             user: components["schemas"]["UserOut"];
-            real_user: components["schemas"]["UserOut"];
-            /** Viewing As */
-            viewing_as: boolean;
             capabilities: components["schemas"]["Capabilities"];
             /** Demo Mode */
             demo_mode: boolean;
-            /**
-             * View As Options
-             * @description Personas the real user may switch to (admins in demo mode only).
-             */
-            view_as_options: components["schemas"]["PersonaOption"][];
         };
         /** ModelPriceIn */
         ModelPriceIn: {
@@ -1661,20 +1636,6 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "left";
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "staff" | "owner" | "admin";
-        };
-        /** PersonaOption */
-        PersonaOption: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Title */
-            title: string;
             /**
              * Role
              * @enum {string}
@@ -2501,14 +2462,6 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
-        /** ViewAsIn */
-        ViewAsIn: {
-            /**
-             * Persona Id
-             * @description User id to view as, or null to stop.
-             */
-            persona_id?: string | null;
-        };
         /** WhatIfOut */
         WhatIfOut: {
             /** Premium Removed Per Year */
@@ -2609,39 +2562,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodayOut"];
-                };
-            };
-        };
-    };
-    view_as_api_session_view_as_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ViewAsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

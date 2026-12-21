@@ -31,32 +31,16 @@ class Capabilities(BaseModel):
     admin: bool
 
 
-class PersonaOption(BaseModel):
-    id: str
-    name: str
-    title: str
-    role: RoleName
-
-
 class MeOut(BaseModel):
     user: UserOut
-    real_user: UserOut
-    viewing_as: bool
     capabilities: Capabilities
     demo_mode: bool
-    view_as_options: list[PersonaOption] = Field(
-        description="Personas the real user may switch to (admins in demo mode only)."
-    )
 
 
 class TodayOut(BaseModel):
     today: date
     expiring_window_days: int
     demo_mode: bool
-
-
-class ViewAsIn(BaseModel):
-    persona_id: str | None = Field(default=None, description="User id to view as, or null to stop.")
 
 
 class AuthConfigOut(BaseModel):

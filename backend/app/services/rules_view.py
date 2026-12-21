@@ -148,7 +148,10 @@ def permissions(ctx: RuleContext, rule: RuleState, actor: Person) -> dict[str, A
         and (rule.status == "escalated" or (rule.status == "active" and ctx.today <= rule.expiry_date)),
         "can_reassign": chief_or_admin and rule.status in {"active", "escalated"},
         "can_revive": lapsed
-        and (actor.is_admin or (actor.role == "owner" and actor.id in {accountable_owner_id(rule, owner), "U07"})),
+        and (
+            actor.is_admin
+            or (actor.role == "owner" and (actor.id == accountable_owner_id(rule, owner) or actor.is_chief_actuary))
+        ),
         "can_request_revival": lapsed,
         "can_report_cost": is_enforced(rule),
         "max_months": rule.review_period_months,

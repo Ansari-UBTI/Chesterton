@@ -226,7 +226,7 @@ async def import_rules(body: ImportIn, ctx: OwnerOrAdmin, session: SessionDep) -
         )
         session.add(doc)
         rule_ids = await _next_ids(session, "R", Rule.id, len(body.rules))
-        via = f" (by {ctx.real.name} viewing as this user)" if ctx.viewing_as else ""
+        via = ""
         for rid, r in zip(rule_ids, body.rules, strict=True):
             owner = owners[r.owner_user_id or ""]
             session.add(
@@ -265,7 +265,7 @@ async def import_rules(body: ImportIn, ctx: OwnerOrAdmin, session: SessionDep) -
                 )
             )
             if owner.id != ctx.user.id:
-                add_notifications(
+                await add_notifications(
                     session,
                     [
                         NotificationDraft(

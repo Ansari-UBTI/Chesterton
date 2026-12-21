@@ -1,4 +1,4 @@
-"""Entra token validation + persona cookie, without network (JWKS client is faked)."""
+"""Entra token validation, without network (JWKS client is faked)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from app.auth import entra
-from app.auth.persona import read_view_as, sign_view_as
 from app.config import Settings
 from app.errors import ServiceUnavailable, Unauthorized
 
@@ -96,17 +95,6 @@ async def test_rejects_a_token_signed_with_another_key(settings: Settings) -> No
 async def test_reports_unconfigured_sign_in_clearly() -> None:
     with pytest.raises(ServiceUnavailable):
         await entra.validate_entra_token(_token(), Settings(_env_file=None))
-
-
-def test_persona_cookie_only_works_for_the_admin_it_was_issued_to(settings: Settings) -> None:
-    cookie = sign_view_as(settings, "U10", "U05")
-    assert read_view_as(settings, cookie, "U10") == "U05"
-    assert read_view_as(settings, cookie, "U11") is None
-    assert read_view_as(settings, cookie + "tampered", "U10") is None
-
-
-def test_persona_cookie_rejects_personas_outside_the_demo_list(settings: Settings) -> None:
-    assert read_view_as(settings, sign_view_as(settings, "U10", "U08"), "U10") is None
 
 
 def test_test_login_is_never_enabled_in_production() -> None:

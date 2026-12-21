@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { api, type Me } from './api'
 import { useAuth } from './auth/session'
 import { qk } from './query'
@@ -23,17 +23,6 @@ export function useToday() {
   })
 }
 
-export function useViewAs() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (personaId: string | null) => api.post('/api/session/view-as', { body: { persona_id: personaId } }),
-    onSuccess: async (me: Me) => {
-      qc.setQueryData(qk.me, me)
-      // Everything the user sees depends on who they are: refetch all.
-      await qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
-    },
-  })
-}
 
 export type Role = Me['user']['role']
 

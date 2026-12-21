@@ -90,47 +90,6 @@
         }
       }
     },
-    "/api/session/view-as": {
-      "post": {
-        "tags": [
-          "me"
-        ],
-        "summary": "Demo persona switcher (admin, DEMO_MODE only)",
-        "operationId": "view_as_api_session_view_as_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ViewAsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/rules": {
       "get": {
         "tags": [
@@ -3569,37 +3528,19 @@
           "user": {
             "$ref": "#/components/schemas/UserOut"
           },
-          "real_user": {
-            "$ref": "#/components/schemas/UserOut"
-          },
-          "viewing_as": {
-            "type": "boolean",
-            "title": "Viewing As"
-          },
           "capabilities": {
             "$ref": "#/components/schemas/Capabilities"
           },
           "demo_mode": {
             "type": "boolean",
             "title": "Demo Mode"
-          },
-          "view_as_options": {
-            "items": {
-              "$ref": "#/components/schemas/PersonaOption"
-            },
-            "type": "array",
-            "title": "View As Options",
-            "description": "Personas the real user may switch to (admins in demo mode only)."
           }
         },
         "type": "object",
         "required": [
           "user",
-          "real_user",
-          "viewing_as",
           "capabilities",
-          "demo_mode",
-          "view_as_options"
+          "demo_mode"
         ],
         "title": "MeOut"
       },
@@ -4177,39 +4118,6 @@
           "role"
         ],
         "title": "PersonRef"
-      },
-      "PersonaOption": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "staff",
-              "owner",
-              "admin"
-            ],
-            "title": "Role"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "title",
-          "role"
-        ],
-        "title": "PersonaOption"
       },
       "PersonaOut": {
         "properties": {
@@ -6563,24 +6471,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "ViewAsIn": {
-        "properties": {
-          "persona_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Persona Id",
-            "description": "User id to view as, or null to stop."
-          }
-        },
-        "type": "object",
-        "title": "ViewAsIn"
       },
       "WhatIfOut": {
         "properties": {

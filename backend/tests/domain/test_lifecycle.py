@@ -113,6 +113,14 @@ class TestDecisions:
         assert can_decide(r01, VIKRAM, MEENA)  # orphan → chief actuary
         assert not can_decide(r01, VIKRAM, ARJUN)
 
+    def test_a_real_chief_actuary_takes_over_orphans_not_just_the_demo_one(self) -> None:
+        real_chief = replace(MEENA, id="U12", name="Real Chief", is_seed=False)
+        assert can_decide(RULES["R01"], VIKRAM, real_chief)
+        assert not can_decide(RULES["R04"], ARJUN, real_chief)  # R04 still has an active owner
+        lapsed = replace(RULES["R13"], status="lapsed")
+        out = revive(lapsed, PEOPLE["U06"], real_chief, "Needed again after a disputed e-signature.", 3, SEED_TODAY)
+        assert out.rule.status == "active"
+
     def test_staff_cannot_renew(self) -> None:
         with pytest.raises(NotAllowedError):
             decide(RULES["R04"], ARJUN, PRIYA, Decision("renew", STRONG, 3), SEED_TODAY)

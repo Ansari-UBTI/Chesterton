@@ -6,7 +6,6 @@ import {
   MoonIcon,
   SearchIcon,
   SunIcon,
-  UserRoundCogIcon,
 } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link, useMatches } from 'react-router'
@@ -27,7 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { signOut } from '@/lib/auth/session'
-import { useMe, useViewAs } from '@/lib/me'
+import { useMe } from '@/lib/me'
 import { NotificationsBell } from './notifications-bell'
 import { SidebarNav } from './sidebar'
 import { SimulatedDatePill } from './time-machine'
@@ -70,9 +69,7 @@ const THEME_ICON: Record<Theme, typeof SunIcon> = { light: SunIcon, dark: MoonIc
 function UserMenu() {
   const { data: me } = useMe()
   const { theme, setTheme } = useTheme()
-  const viewAs = useViewAs()
   if (!me) return <Skeleton className="size-8 rounded-full" />
-  const canSwitch = me.demo_mode && me.view_as_options.length > 0
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -90,30 +87,9 @@ function UserMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="text-ink">
-          <span className="block text-sm font-medium">{me.real_user.name}</span>
-          <span className="block truncate text-xs font-normal text-muted">{me.real_user.email}</span>
+          <span className="block text-sm font-medium">{me.user.name}</span>
+          <span className="block truncate text-xs font-normal text-muted">{me.user.email}</span>
         </DropdownMenuLabel>
-        {canSwitch && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="flex items-center gap-1.5">
-              <UserRoundCogIcon className="size-3.5" /> View as (demo)
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={me.viewing_as ? me.user.id : me.real_user.id}
-              onValueChange={(id) => viewAs.mutate(id === me.real_user.id ? null : id)}
-            >
-              <DropdownMenuRadioItem value={me.real_user.id}>Myself ({me.real_user.title})</DropdownMenuRadioItem>
-              {me.view_as_options.map((p) => (
-                <DropdownMenuRadioItem key={p.id} value={p.id}>
-                  <span className="truncate">
-                    {p.name.split(' ')[0]} <span className="text-muted">· {p.title}</span>
-                  </span>
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </>
-        )}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Theme</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>

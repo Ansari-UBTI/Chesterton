@@ -22,6 +22,7 @@ class Person:
     status: str = "active"  # active | left
     title: str = ""
     left_on: date | None = None
+    is_seed: bool = False  # demo person: kept as history, never offered as a new owner
 
     @property
     def has_left(self) -> bool:

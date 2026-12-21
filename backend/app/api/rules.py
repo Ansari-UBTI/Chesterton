@@ -234,8 +234,8 @@ def _actor(ctx: AuthContext) -> Person:
     return to_person(ctx.user)
 
 
-def _via(ctx: AuthContext) -> str | None:
-    return ctx.real.name if ctx.viewing_as else None
+def _via(_: AuthContext) -> str | None:
+    return None
 
 
 def _rule_or_404(rc: RuleContext, rule_id: str) -> Any:
@@ -291,8 +291,11 @@ async def _detail(session: AsyncSession, rc: RuleContext, rule_id: str, actor: P
         if review_row
         else None
     )
+    # Only real people can be given a rule; the demo people stay as history.
     candidates = [
-        PersonRef(**person_ref(p)) for p in rc.people.values() if p.role in {"owner", "admin"} and not p.has_left
+        PersonRef(**person_ref(p))
+        for p in rc.people.values()
+        if p.role in {"owner", "admin"} and not p.has_left and not p.is_seed
     ]
     savings = rule_savings(rc, rule)
     return RuleDetailOut(
@@ -470,7 +473,7 @@ async def post_decision(rule_id: str, body: DecisionIn, ctx: CurrentUser, sessio
                     is_seed=False,
                 )
             )
-        add_notifications(session, out.notifications)
+        await add_notifications(session, out.notifications)
     rc = await load_rule_context(session)
     return await _detail(session, rc, rule_id, actor)
 
@@ -513,7 +516,7 @@ async def post_revival_request(
             raise _business_error(exc) from exc
         h = history_row(event, via=_via(ctx))
         session.add(h)
-        add_notifications(session, [note])
+        await add_notifications(session, [note])
     return HistoryEventOut(
         id=h.id, event=h.event, actor=PersonRef(**person_ref(actor)), event_date=h.event_date, details=h.details
     )
@@ -540,6 +543,6 @@ async def post_reassign(rule_id: str, body: ReassignIn, ctx: CurrentUser, sessio
         apply_rule_state(row, updated)
         row.owner_role = new_owner.persona
         session.add(history_row(event, via=_via(ctx)))
-        add_notifications(session, [note])
+        await add_notifications(session, [note])
     rc = await load_rule_context(session)
     return await _detail(session, rc, rule_id, actor)

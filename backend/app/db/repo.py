@@ -6,6 +6,7 @@ import secrets
 import time
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from datetime import date
 
 from sqlalchemy import func, select
@@ -31,6 +32,7 @@ from app.db.models import (
 from app.domain.notifications import LEGACY_REMINDER_KINDS, orphaned_key, reminder_key
 from app.domain.pricing import GlmTable
 from app.domain.types import (
+    CHIEF_ACTUARY_ID,
     Building,
     ClaimFact,
     CostReportFact,
@@ -53,7 +55,14 @@ def new_id(prefix: str) -> str:
 # ---------------------------------------------------------------- converters
 def to_person(u: User) -> Person:
     return Person(
-        id=u.id, name=u.name, role=u.role, persona=u.persona, status=u.status, title=u.title, left_on=u.left_on
+        id=u.id,
+        name=u.name,
+        role=u.role,
+        persona=u.persona,
+        status=u.status,
+        title=u.title,
+        left_on=u.left_on,
+        is_seed=u.is_seed,
     )
 
 
@@ -192,7 +201,7 @@ async def sent_notification_keys(session: AsyncSession, rules: Sequence[RuleStat
     for rule_id in flagged:
         rule = by_id.get(rule_id)
         if rule is not None:
-            keys.add(orphaned_key(rule.id, rule.owner_user_id, "U07"))
+            keys.add(orphaned_key(rule.id, rule.owner_user_id, CHIEF_ACTUARY_ID))
     return keys
 
 
@@ -293,7 +302,38 @@ def notification_row(draft: NotificationDraft) -> Notification:
     )
 
 
-def add_notifications(session: AsyncSession, drafts: Iterable[NotificationDraft]) -> list[Notification]:
-    rows = [notification_row(d) for d in drafts]
+async def chief_actuary_ids(session: AsyncSession) -> list[str]:
+    """Who receives Chief Actuary alerts: real people with that job; else the demo Chief Actuary while she
+    exists; else the platform admins. Real people are preferred over demo people at every step."""
+    people = (await session.scalars(select(User).where(User.status == "active").order_by(User.is_seed, User.id))).all()
+    chiefs = [u for u in people if u.persona == "chief_actuary"]
+    real = [u.id for u in chiefs if not u.is_seed]
+    if real:
+        return real
+    if any(u.id == CHIEF_ACTUARY_ID for u in chiefs):
+        return [CHIEF_ACTUARY_ID]
+    admins = [u for u in people if u.role == "admin"]
+    return [u.id for u in admins if not u.is_seed] or [u.id for u in admins]
+
+
+async def add_notifications(session: AsyncSession, drafts: Iterable[NotificationDraft]) -> list[Notification]:
+    """Store notifications. Drafts addressed to the Chief Actuary role go to whoever holds it now."""
+    resolved: list[NotificationDraft] = []
+    chiefs: list[str] | None = None
+    for d in drafts:
+        if d.user_id != CHIEF_ACTUARY_ID:
+            resolved.append(d)
+            continue
+        chiefs = chiefs if chiefs is not None else await chief_actuary_ids(session)
+        for i, uid in enumerate(chiefs):
+            key = d.dedupe_key if i == 0 or d.dedupe_key is None else f"{d.dedupe_key}|{uid}"
+            resolved.append(replace(d, user_id=uid, dedupe_key=key))
+    seen: set[tuple[str, str | None, str, str]] = set()
+    rows = []
+    for d in resolved:
+        k = (d.user_id, d.rule_id, d.kind, d.message)
+        if k not in seen:
+            seen.add(k)
+            rows.append(notification_row(d))
     session.add_all(rows)
     return rows

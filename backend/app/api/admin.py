@@ -288,7 +288,7 @@ async def map_user(body: IdentityIn, ctx: AdminUser, session: SessionDep) -> Use
         if person is None or person.status != "active":
             raise UnprocessableRule("Choose an active person.")
         if email == ctx.identity.email and person.role != "admin":
-            raise UnprocessableRule("You can't remove your own admin access. Use View as to see another role.")
+            raise UnprocessableRule("You can't remove your own admin access.")
         row = await session.get(AuthIdentity, email)
         if row is None:
             session.add(AuthIdentity(email=email, user_id=person.id))

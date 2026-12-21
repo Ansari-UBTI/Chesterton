@@ -45,7 +45,7 @@ async def sweep_and_store(session: AsyncSession, today: date) -> SweepResult:
     for change in result.changes:
         apply_rule_state(by_id[change.rule_id], change.rule)
     session.add_all(history_row(e) for e in result.events)
-    add_notifications(session, result.notifications)
+    await add_notifications(session, result.notifications)
     await session.flush()
     return result
 

@@ -1,8 +1,7 @@
 """FastAPI auth dependencies.
 
 `get_current_user` is the single entry point every router uses:
-bearer token → identity → `auth_identities` → real user → (persona cookie) → effective user.
-Permission checks always run against the *effective* user.
+bearer token → identity → `auth_identities` → user. Every permission check runs on that user.
 
 Note: it commits its own (short) transaction before returning, so route handlers can open
 `async with session.begin():` for their writes.
@@ -22,13 +21,11 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.entra import TEST_TOKEN_PREFIX, Identity, identity_from_test_token, validate_entra_token
-from app.auth.persona import COOKIE_NAME, read_view_as
 from app.config import Settings, get_settings
 from app.db.models import AuthIdentity, User
 from app.db.session import get_session
-from app.errors import Forbidden, ServiceUnavailable, Unauthorized
+from app.errors import Forbidden, Unauthorized
 
-ADMIN_USER_ID = "U10"
 CHIEF_ACTUARY_PERSONA = "chief_actuary"
 Role = str  # 'staff' | 'owner' | 'admin'
 
@@ -36,12 +33,7 @@ Role = str  # 'staff' | 'owner' | 'admin'
 @dataclass(frozen=True)
 class AuthContext:
     identity: Identity
-    real: User
-    user: User  # effective user (persona when viewing-as, else real)
-
-    @property
-    def viewing_as(self) -> bool:
-        return self.real.id != self.user.id
+    user: User
 
     @property
     def is_admin(self) -> bool:
@@ -83,17 +75,27 @@ async def resolve_real_user(session: AsyncSession, identity: Identity, settings:
         if user is not None:
             return user
 
-    # First sign-in for this email.
+    # First sign-in for this email: an ADMIN_EMAILS address becomes its own Platform Admin.
     if identity.email in settings.admin_email_set:
-        if await session.get(User, ADMIN_USER_ID) is None:
-            raise ServiceUnavailable(
-                "The database has no Chesterton seed data (user U10 is missing). "
-                "Run `uv run python -m app.scripts.seed` in backend/ or db/chesterton_neon.sql in Neon.",
-                title="Database not seeded",
+        user_id = await next_user_id(session)
+        session.add(
+            User(
+                id=user_id,
+                name=identity.name or identity.email.split("@", 1)[0].replace(".", " ").title(),
+                email=identity.email,
+                persona="platform_admin",
+                role="admin",
+                title="Platform Admin",
+                status="active",
+                is_seed=False,
             )
-        user_id = ADMIN_USER_ID
+        )
+        await session.flush()
     else:
-        existing = await session.scalar(select(User).where(func.lower(User.email) == identity.email))
+        # Only real people can be signed in to; demo people are history, never accounts.
+        existing = await session.scalar(
+            select(User).where(func.lower(User.email) == identity.email, User.is_seed.is_(False))
+        )
         if existing is not None:
             user_id = existing.id
         else:
@@ -131,17 +133,10 @@ async def get_current_user(
     session: Annotated[AsyncSession, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> AuthContext:
-    real = await resolve_real_user(session, identity, settings)
-    effective = real
-    if settings.demo_mode and real.role == "admin":
-        persona_id = read_view_as(settings, request.cookies.get(COOKIE_NAME), real.id)
-        if persona_id:
-            persona = await session.get(User, persona_id)
-            if persona is not None:
-                effective = persona
+    user = await resolve_real_user(session, identity, settings)
     await session.commit()
-    request.state.user_id = effective.id
-    return AuthContext(identity=identity, real=real, user=effective)
+    request.state.user_id = user.id
+    return AuthContext(identity=identity, user=user)
 
 
 CurrentUser = Annotated[AuthContext, Depends(get_current_user)]
@@ -164,16 +159,8 @@ async def require_admin(ctx: CurrentUser) -> AuthContext:
     return ctx
 
 
-async def require_real_admin(ctx: CurrentUser) -> AuthContext:
-    """For actions that must not be reachable via a persona (e.g. switching persona itself)."""
-    if ctx.real.role != "admin":
-        raise Forbidden("Only platform admins can do this.")
-    return ctx
-
-
 OwnerOrAdmin = Annotated[AuthContext, Depends(require_role("owner"))]
 AdminUser = Annotated[AuthContext, Depends(require_admin)]
-RealAdmin = Annotated[AuthContext, Depends(require_real_admin)]
 
 
 def now_utc() -> datetime:

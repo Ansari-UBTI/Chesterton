@@ -103,4 +103,8 @@ redirect URI in Entra. For the daily lapse sweep, add the repository secrets `AP
 - Emails listed in `ADMIN_EMAILS` (comma-separated) become **Platform Admin** on first sign-in.
 - Any other Microsoft account becomes a new **staff** user on first sign-in.
 - Admins assign roles to emails in **Admin → Users & roles**.
-- With `DEMO_MODE=true`, an admin can "View as" any demo persona from the user menu to show the other roles.
+- Only real people sign in. The seeded demo people (Priya, Arjun, Meena…) remain as the history behind the sample rules,
+  quotes and cost reports, but can't sign in and aren't offered as owners. Give each rule a real owner from its
+  **Reassign owner** card.
+- Chief Actuary alerts (orphaned and escalated rules) go to whoever has the Chief Actuary job, or to the admins
+  when nobody does.
