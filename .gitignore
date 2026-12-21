@@ -1,9 +1,9 @@
-# secrets (backend/.env holds real keys). frontend/.env is public config and IS committed.
+# local env files (backend/.env holds real keys); committed templates are *.env.example and frontend/.env.production
 .env
 .env.local
 .env.*.local
 backend/.env
-!frontend/.env
+frontend/.env
 
 # node
 node_modules/

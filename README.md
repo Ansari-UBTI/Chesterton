@@ -54,8 +54,10 @@ npm run dev
 ```
 Open http://localhost:5173 and sign in with Microsoft. Vite forwards `/api` to the backend on port 8000.
 
-The frontend has a single, committed `frontend/.env` with only `VITE_API_BASE_URL` (empty locally). It never holds
-secrets: Microsoft sign-in settings come from the backend at startup (`GET /api/auth/config`).
+The frontend's only setting is `VITE_API_BASE_URL`. It is empty by default, so `npm run dev` uses your local backend;
+`frontend/.env.production` holds the deployed API for `npm run build` and Vercel. `frontend/.env.example` is the template
+for an optional, uncommitted `frontend/.env`.
+Neither holds secrets: Microsoft sign-in settings come from the backend at startup (`GET /api/auth/config`).
 
 ## Checks
 | | Frontend (`cd frontend`) | Backend (`cd backend`) |
@@ -86,7 +88,7 @@ The repo is **two Vercel projects**. Deploying the repo root fails with `FASTAPI
 | Project | Root Directory | Environment variables |
 |---|---|---|
 | API | `backend` | Everything in `backend/.env.example`, with `APP_ENV=production`, `E2E_TEST_MODE=false`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, `CORS_ORIGINS=https://<web project>.vercel.app` |
-| Web | `frontend` | `VITE_API_BASE_URL=https://<api project>.vercel.app` (no trailing slash) |
+| Web | `frontend` | None needed: `frontend/.env.production` holds the API address. Setting `VITE_API_BASE_URL` in Vercel overrides it. |
 
 Deploy the API first, then the web project. Then add `https://<web project>.vercel.app/` as a Single-page application
 redirect URI in Entra. For the daily lapse sweep, add the repository secrets `API_URL` and `CRON_SECRET`.
